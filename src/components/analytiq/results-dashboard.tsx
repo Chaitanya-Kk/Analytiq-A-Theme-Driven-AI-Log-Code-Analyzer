@@ -19,13 +19,14 @@ interface ResultsDashboardProps {
   output: AnalyzeOutput | null;
   isLoading: boolean;
   theme: Theme;
+  isDemo: boolean;
 }
 
 const themeImageMap: Record<Theme, Record<AnalysisResultItem['severity'], string>> = {
     house: {
         'Critical': 'https://i.pinimg.com/736x/bc/9a/3c/bc9a3cf371ffd151c53d91f69413fc20.jpg',
         'Warning': 'https://i.pinimg.com/1200x/5a/83/b8/5a83b8c733c8216af9c6c6c19959bf1e.jpg',
-        'Info': 'https://i.pinimg.com/736x/d1/a1/3f/d1/a1/3f2b4e29c0887b2692c6421ffc4f.jpg',
+        'Info': 'https://i.pinimg.com/736x/d1/a1/3f/d1a13f2b4e29c0887b2692c6421ffc4f.jpg',
     },
     suits: {
         'Critical': 'https://i.pinimg.com/736x/0a/c8/d6/0ac8d622dc60bbf40d172181d836f287.jpg',
@@ -92,7 +93,7 @@ const AnalysisResult = ({ item, theme }: { item: AnalysisResultItem; theme: Them
 };
 
 
-export function ResultsDashboard({ output, isLoading, theme }: ResultsDashboardProps) {
+export function ResultsDashboard({ output, isLoading, theme, isDemo }: ResultsDashboardProps) {
 
   const handleExport = () => {
     if (!output) return;
@@ -149,7 +150,7 @@ ${output.outro}
           </div>
           <h3 className="mt-4 text-2xl font-bold tracking-tight text-foreground">Ready for Analysis</h3>
           <p className="mt-2 max-w-md text-lg text-muted-foreground">
-              Choose an analysis type and submit your logs or code to begin the diagnostic process. Your results will appear here.
+              { isDemo ? 'Running demo analysis...' : 'Choose an analysis type and submit your logs or code to begin the diagnostic process. Your results will appear here.'}
           </p>
       </div>
     );
@@ -235,5 +236,3 @@ ${output.outro}
     </div>
   );
 }
-
-    

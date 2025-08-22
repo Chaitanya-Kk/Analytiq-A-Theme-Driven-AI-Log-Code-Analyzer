@@ -3,11 +3,12 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Bot, Code, FileText, ArrowRight } from 'lucide-react';
+import { Bot, Code, FileText, ArrowRight, ShieldCheck, Zap, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ThemeSwitcher } from '@/components/analytiq/theme-switcher';
 import type { Theme } from '@/lib/types';
+import { Separator } from '@/components/ui/separator';
 
 export default function HomePage() {
     const [theme, setTheme] = useState<Theme>('house');
@@ -16,10 +17,10 @@ export default function HomePage() {
         <div className="flex flex-col min-h-screen bg-background">
             <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="container flex h-14 max-w-screen-2xl items-center justify-between">
-                    <div className="flex items-center gap-2">
+                    <Link href="/" className="flex items-center gap-2">
                         <Bot className="h-8 w-8 text-primary" />
                         <h1 className="text-xl font-bold tracking-tight text-foreground">Analytiq</h1>
-                    </div>
+                    </Link>
                     <Link href={`/analytiq?theme=${theme}`}>
                         <Button>
                             Launch Analyzer
@@ -40,11 +41,18 @@ export default function HomePage() {
                                 <p className="max-w-[600px] text-muted-foreground md:text-xl">
                                     Get sharp, actionable insights from your logs and code snippets, delivered with the wit of Dr. House or the confidence of Harvey Specter.
                                 </p>
-                                <Link href={`/analytiq?theme=${theme}`}>
-                                    <Button size="lg" className="text-lg">
-                                        Start Analyzing Now
-                                    </Button>
-                                </Link>
+                                <div className="flex flex-col sm:flex-row gap-4">
+                                     <Link href={`/analytiq?theme=${theme}`}>
+                                        <Button size="lg" className="text-lg">
+                                            Start Analyzing
+                                        </Button>
+                                    </Link>
+                                     <Link href={`/analytiq?demo=true&theme=${theme}`}>
+                                        <Button size="lg" variant="outline" className="text-lg">
+                                            View Demo
+                                        </Button>
+                                    </Link>
+                                </div>
                             </div>
                             <div className="flex items-center justify-center">
                                <div className="relative w-full max-w-md">
@@ -106,6 +114,56 @@ export default function HomePage() {
                         </div>
                     </div>
                 </section>
+
+                 <section className="w-full py-12 md:py-24 lg:py-32">
+                    <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
+                        <div className="space-y-3">
+                            <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight">The Ultimate Developer Assistant</h2>
+                            <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                                From debugging complex logs to enhancing your code, Analytiq is the copilot you need.
+                            </p>
+                        </div>
+                        <div className="mx-auto w-full max-w-4xl">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-8">
+                                <div className="flex flex-col items-center space-y-2">
+                                    <ShieldCheck className="h-10 w-10 text-primary" />
+                                    <h3 className="text-lg font-bold">Error Detection</h3>
+                                    <p className="text-sm text-muted-foreground">Find critical errors in logs and code with pinpoint accuracy.</p>
+                                </div>
+                                <div className="flex flex-col items-center space-y-2">
+                                    <Zap className="h-10 w-10 text-primary" />
+                                    <h3 className="text-lg font-bold">Code Enhancement</h3>
+                                    <p className="text-sm text-muted-foreground">Get smart suggestions to refactor and optimize your code.</p>
+                                </div>
+                                <div className="flex flex-col items-center space-y-2">
+                                    <SlidersHorizontal className="h-10 w-10 text-primary" />
+                                    <h3 className="text-lg font-bold">Themed Personas</h3>
+                                    <p className="text-sm text-muted-foreground">Choose an AI personality that matches your style for a unique experience.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <section className="w-full py-12 md:py-24 lg:py-32 bg-muted/40">
+                    <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
+                        <div className="space-y-3">
+                            <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight">Ready to Dive In?</h2>
+                            <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                                Launch the analyzer or take a guided tour with our one-click demo.
+                            </p>
+                        </div>
+                        <div className="mx-auto mt-6 flex flex-col items-center justify-center space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
+                            <Link href={`/analytiq?theme=${theme}`}>
+                                <Button size="lg">Launch Analyzer</Button>
+                            </Link>
+                            <Link href={`/analytiq?demo=true&theme=${theme}`}>
+                                <Button size="lg" variant="outline">View Demo</Button>
+                            </Link>
+                        </div>
+                    </div>
+                </section>
+
             </main>
              <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
                 <p className="text-xs text-muted-foreground">&copy; 2024 Analytiq. All rights reserved.</p>

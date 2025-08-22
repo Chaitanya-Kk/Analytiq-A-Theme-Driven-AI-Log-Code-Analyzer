@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useTransition, Suspense } from 'react';
+import React, { useState, useTransition, Suspense, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -25,6 +25,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarInset, SidebarMenu, Side
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useSidebar } from '@/components/ui/sidebar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { demoLogData, demoCodeData } from '@/lib/demo-data';
 
 
 const analysisFormSchema = z.object({
@@ -36,6 +37,7 @@ const analysisFormSchema = z.object({
 function AnalytiqPageComponent() {
   const searchParams = useSearchParams();
   const initialTheme = searchParams.get('theme') as Theme | null;
+  const isDemoMode = searchParams.get('demo') === 'true';
 
   const [commentaryTheme, setCommentaryTheme] = useState<Theme>(initialTheme || 'house');
   const [analysisOutput, setAnalysisOutput] = useState<AnalyzeOutput | null>(null);
@@ -99,6 +101,26 @@ function AnalytiqPageComponent() {
       }
     });
   };
+
+  useEffect(() => {
+    if (isDemoMode) {
+      form.setValue('analysisType', 'logs');
+      form.setValue('inputText', demoLogData);
+      // Automatically submit the form for the demo
+      form.handleSubmit(onSubmit)();
+    }
+  }, [isDemoMode]);
+
+
+  const handleDemoSwitch = (type: 'logs' | 'code') => {
+    if (isDemoMode) {
+        const demoData = type === 'logs' ? demoLogData : demoCodeData;
+        form.setValue('analysisType', type);
+        form.setValue('inputText', demoData);
+        form.handleSubmit(onSubmit)();
+    }
+  };
+
 
   const themeConfig = {
     house: {
@@ -166,8 +188,11 @@ function AnalytiqPageComponent() {
                     <FormLabel className="group-data-[collapsible=icon]:sr-only">Analysis Type</FormLabel>
                     <FormControl>
                       <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
+                        onValueChange={(value) => {
+                            field.onChange(value);
+                            handleDemoSwitch(value as 'logs' | 'code');
+                        }}
+                        value={field.value}
                         className="grid grid-cols-2 gap-2 group-data-[collapsible=icon]:grid-cols-1"
                       >
                         <FormItem className="flex items-center space-x-2 space-y-0">
@@ -265,6 +290,7 @@ function AnalytiqPageComponent() {
               output={analysisOutput} 
               isLoading={isPending} 
               theme={commentaryTheme}
+              isDemo={isDemoMode}
             />
           </main>
         </div>
