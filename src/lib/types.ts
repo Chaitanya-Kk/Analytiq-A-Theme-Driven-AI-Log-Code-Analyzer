@@ -1,4 +1,4 @@
-import type { AnalyzeLogsOutput as GenkitAnalyzeLogsOutput } from "@/ai/flows/analyze-logs";
+import type { AnalyzeLogsOutput as GenkitAnalyzeLogsOutput, AnalyzeLogsInput } from "@/ai/flows/analyze-logs";
 
 export type AnalysisResultItem = {
   cause: string;
