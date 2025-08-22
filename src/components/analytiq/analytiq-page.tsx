@@ -50,8 +50,25 @@ export function AnalytiqPage() {
       try {
         setAnalysisOutput(null);
 
+        const errorKeywords = ['error', 'failed', 'exception', 'critical', 'fatal', 'denied', 'refused', 'timeout'];
+        const errorLogs = values.logs
+          .split('\n')
+          .filter(line => errorKeywords.some(keyword => line.toLowerCase().includes(keyword)))
+          .join('\n');
+
+        if (errorLogs.trim().length === 0) {
+          toast({
+            variant: 'default',
+            title: 'No Errors Found',
+            description: 'The provided logs do not seem to contain any errors to analyze.',
+          });
+          setAnalysisOutput({ analysisResults: [], intro: '', outro: '' });
+          return;
+        }
+
         const result = await analyzeLogs({
-          ...values,
+          logs: errorLogs,
+          apiKey: values.apiKey,
           theme: commentaryTheme,
         });
         setAnalysisOutput(result);
