@@ -14,13 +14,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { analyzeLogs } from '@/ai/flows/analyze-logs';
-import { generateCharacterImage } from '@/ai/flows/generate-character-image';
 import type { AnalyzeLogsOutput } from '@/ai/flows/analyze-logs';
 import type { Severity, Theme } from '@/lib/types';
 import { ThemeSwitcher } from '@/components/analytiq/theme-switcher';
 import { ResultsDashboard } from '@/components/analytiq/results-dashboard';
 import { ColorSchemeSwitcher } from '@/components/analytiq/color-scheme-switcher';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarSeparator, SidebarTrigger } from '@/components/ui/sidebar';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { useSidebar } from '@/components/ui/sidebar';
+
 
 const analysisFormSchema = z.object({
   logs: z.string().min(20, { message: 'Please provide at least 20 characters of logs.' }).max(5000, { message: 'Logs must be less than 5000 characters.' }),
@@ -31,10 +33,11 @@ export function AnalytiqPage() {
   const [commentaryTheme, setCommentaryTheme] = useState<Theme>('house');
   const [severity, setSeverity] = useState<Severity>('All');
   const [analysisOutput, setAnalysisOutput] = useState<AnalyzeLogsOutput | null>(null);
-  const [characterImageUrl, setCharacterImageUrl] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const { toast } = useToast();
+  const isMobile = useIsMobile();
+  const { setOpenMobile } = useSidebar();
+
 
   const form = useForm<z.infer<typeof analysisFormSchema>>({
     resolver: zodResolver(analysisFormSchema),
@@ -48,8 +51,6 @@ export function AnalytiqPage() {
     startTransition(async () => {
       try {
         setAnalysisOutput(null);
-        setCharacterImageUrl(null);
-        setIsGeneratingImage(true);
 
         const result = await analyzeLogs({
           ...values,
@@ -57,23 +58,11 @@ export function AnalytiqPage() {
           ...(severity !== 'All' && { severity }),
         });
         setAnalysisOutput(result);
-
-        if (result && result.analysisResults.length > 0) {
-          try {
-            const imageResult = await generateCharacterImage({
-              analysis: result,
-              theme: commentaryTheme,
-            });
-            setCharacterImageUrl(imageResult.imageUrl);
-          } catch (imageError) {
-             console.error('Image generation failed:', imageError);
-             // Do not show toast for this as it's a secondary feature
-          } finally {
-            setIsGeneratingImage(false);
-          }
-        } else {
-            setIsGeneratingImage(false);
+        
+        if (isMobile) {
+            setOpenMobile(false);
         }
+
       } catch (error) {
         console.error('Analysis failed:', error);
         toast({
@@ -81,7 +70,6 @@ export function AnalytiqPage() {
           title: 'Analysis Failed',
           description: 'An error occurred while analyzing the logs. Please try again.',
         });
-        setIsGeneratingImage(false);
       }
     });
   };
@@ -164,8 +152,8 @@ export function AnalytiqPage() {
                 </div>
               </div>
               
-              <Button type="submit" className="w-full" disabled={isPending || isGeneratingImage}>
-                {isPending ? 'Analyzing...' : isGeneratingImage ? 'Generating Persona...' : 'Analyze Logs'}
+              <Button type="submit" className="w-full" disabled={isPending}>
+                {isPending ? 'Analyzing...' : 'Analyze Logs'}
               </Button>
             </form>
           </Form>
@@ -201,9 +189,7 @@ export function AnalytiqPage() {
           <ResultsDashboard 
             output={analysisOutput} 
             isLoading={isPending} 
-            theme={commentaryTheme} 
-            characterImageUrl={characterImageUrl} 
-            isGeneratingImage={isGeneratingImage}
+            theme={commentaryTheme}
           />
         </div>
       </SidebarInset>

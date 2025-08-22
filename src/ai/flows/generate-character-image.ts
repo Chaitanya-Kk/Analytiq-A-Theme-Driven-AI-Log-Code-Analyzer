@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A character image generation AI agent.
@@ -9,26 +10,11 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-
-// We need a schema for the output of the original analysis flow to use it here.
-const AnalyzeLogsOutputSchema = z.object({
-  intro: z.string(),
-  analysisResults: z.array(
-    z.object({
-      cause: z.string(),
-      probability: z.number(),
-      severity: z.enum(['Critical', 'Warning', 'Info']),
-      commentary: z.string(),
-      recommendation: z.string(),
-    })
-  ),
-  trends: z.string().optional(),
-  outro: z.string(),
-});
+import type { AnalysisResultItem } from '@/lib/types';
 
 
 const GenerateCharacterImageInputSchema = z.object({
-  analysis: AnalyzeLogsOutputSchema.describe("The analysis of the logs."),
+  analysisItem: z.custom<AnalysisResultItem>().describe("A single analysis result item from the logs."),
   theme: z.enum(['house', 'suits']).describe('The theme to use for the character (Dr. House or Harvey Specter).'),
 });
 
@@ -44,30 +30,6 @@ export async function generateCharacterImage(input: GenerateCharacterImageInput)
   return generateCharacterImageFlow(input);
 }
 
-const prompt = ai.definePrompt({
-    name: 'generateCharacterImagePrompt',
-    input: { schema: GenerateCharacterImageInputSchema },
-    output: { schema: GenerateCharacterImageOutputSchema },
-    prompt: `You are an expert image generator. Based on the log analysis summary, create a dynamic image of the selected character (Dr. House or Harvey Specter) with an expression that reflects the severity of the findings.
-
-    Analysis:
-    {{{json analysis}}}
-    
-    Theme:
-    {{{theme}}}
-    
-    - If the analysis contains critical errors, the character should look concerned or serious.
-    - If the analysis contains mostly warnings, the character should look thoughtful or slightly annoyed.
-    - If the analysis contains only info-level items or no issues, the character should look confident, smug, or relaxed.
-    - For Dr. House, think of his signature expressions: a skeptical look, a moment of epiphany, or a dismissive smirk.
-    - For Harvey Specter, think of his sharp, focused look, a confident grin, or a serious, determined expression.
-    
-    Generate an image that is a close-up portrait, focusing on the character's facial expression. The background should be simple and not distracting.`,
-    config: {
-        responseModalities: ['TEXT', 'IMAGE'],
-    }
-});
-
 const generateCharacterImageFlow = ai.defineFlow(
   {
     name: 'generateCharacterImageFlow',
@@ -75,9 +37,17 @@ const generateCharacterImageFlow = ai.defineFlow(
     outputSchema: GenerateCharacterImageOutputSchema,
   },
   async (input) => {
+    
+    let expression = 'a confident or smug look';
+    if (input.analysisItem.severity === 'Critical') {
+        expression = 'a concerned or serious expression';
+    } else if (input.analysisItem.severity === 'Warning') {
+        expression = 'a thoughtful or slightly annoyed expression';
+    }
+
     const { media } = await ai.generate({
         model: 'googleai/gemini-2.0-flash-preview-image-generation',
-        prompt: `Generate a dynamic image of ${input.theme === 'house' ? 'Dr. House' : 'Harvey Specter'} that reflects the severity of this log analysis: ${JSON.stringify(input.analysis)}. If there are critical errors, show a concerned expression. For warnings, a thoughtful expression. For minor issues, a confident or smug look.`,
+        prompt: `Generate a dynamic, close-up portrait image of ${input.theme === 'house' ? 'Dr. House' : 'Harvey Specter'} with ${expression}. The background should be simple and not distracting. The focus should be on the character's facial expression which reflects the severity of this log analysis item: ${JSON.stringify(input.analysisItem)}`,
         config: {
             responseModalities: ['TEXT', 'IMAGE'],
         },
