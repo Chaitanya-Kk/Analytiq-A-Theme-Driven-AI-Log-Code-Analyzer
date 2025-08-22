@@ -109,6 +109,11 @@ export default function HomePage() {
             </main>
              <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
                 <p className="text-xs text-muted-foreground">&copy; 2024 Analytiq. All rights reserved.</p>
+                <div className="sm:ml-auto flex items-center gap-4">
+                    <p className="text-xs text-muted-foreground">
+                        Contact: <a href="mailto:chaitanya.kamble24@vit.edu" className="underline underline-offset-4 hover:text-foreground">Chaitanya Kamble</a>
+                    </p>
+                </div>
             </footer>
         </div>
     );
