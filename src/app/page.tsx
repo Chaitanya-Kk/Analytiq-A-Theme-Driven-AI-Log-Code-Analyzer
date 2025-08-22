@@ -1,3 +1,9 @@
+import { AnalytiqPage } from "@/components/analytiq/analytiq-page";
+
 export default function Home() {
-  return <></>;
+  return (
+    <main>
+      <AnalytiqPage />
+    </main>
+  );
 }
