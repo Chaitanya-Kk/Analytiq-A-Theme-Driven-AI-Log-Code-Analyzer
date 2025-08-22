@@ -23,14 +23,14 @@ interface ResultsDashboardProps {
 
 const themeImageMap: Record<Theme, Record<AnalysisResultItem['severity'], string>> = {
     house: {
-        'Critical': 'https://i.pinimg.com/564x/e7/6a/0c/e76a0c5c4d3393962e7428e354a7b93b.jpg',
-        'Warning': 'https://i.pinimg.com/564x/07/70/43/077043b35509a5474a35f30e4614f175.jpg',
-        'Info': 'https://i.pinimg.com/564x/f3/d3/b6/f3d3b62b9044fd53f3458622c1598460.jpg',
+        'Critical': 'https://i.pinimg.com/736x/bc/9a/3c/bc9a3cf371ffd151c53d91f69413fc20.jpg',
+        'Warning': 'https://i.pinimg.com/1200x/5a/83/b8/5a83b8c733c8216af9c6c6c19959bf1e.jpg',
+        'Info': 'https://i.pinimg.com/736x/d1/a1/3f/d1a13f2b4e29c0887b2692c6421ffc4f.jpg',
     },
     suits: {
-        'Critical': 'https://i.pinimg.com/564x/0f/50/f7/0f50f73f2393a52661580add34771569.jpg',
-        'Warning': 'https://i.pinimg.com/564x/a3/37/82/a337823e20427363e77935759a224523.jpg',
-        'Info': 'https://i.pinimg.com/564x/7c/4f/c7/7c4fc74a2cf486f42475f284a1ee3555.jpg'
+        'Critical': 'https://i.pinimg.com/736x/0a/c8/d6/0ac8d622dc60bbf40d172181d836f287.jpg',
+        'Warning': 'https://i.pinimg.com/736x/f5/8c/68/f58c68689a8e790dd5e3a7368c0e0072.jpg',
+        'Info': 'https://i.pinimg.com/736x/df/a7/ba/dfa7ba67f3f28a63ed186415de48708f.jpg'
     }
 };
 
