@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import { FileText, BarChart2, AlertTriangle, Download, Quote, Bot } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,14 +14,25 @@ import type { Theme } from '@/lib/types';
 import { SeverityBadge } from '@/components/analytiq/severity-badge';
 import { SeverityChart } from '@/components/analytiq/severity-chart';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { cn } from '@/lib/utils';
-import { generateCharacterImage } from '@/ai/flows/generate-character-image';
 
 interface ResultsDashboardProps {
   output: AnalyzeLogsOutput | null;
   isLoading: boolean;
   theme: Theme;
 }
+
+const themeImageMap: Record<Theme, Record<AnalysisResultItem['severity'], string>> = {
+    house: {
+        'Critical': 'https://i.pinimg.com/564x/e7/6a/0c/e76a0c5c4d3393962e7428e354a7b93b.jpg',
+        'Warning': 'https://i.pinimg.com/564x/07/70/43/077043b35509a5474a35f30e4614f175.jpg',
+        'Info': 'https://i.pinimg.com/564x/f3/d3/b6/f3d3b62b9044fd53f3458622c1598460.jpg',
+    },
+    suits: {
+        'Critical': 'https://i.pinimg.com/564x/0f/50/f7/0f50f73f2393a52661580add34771569.jpg',
+        'Warning': 'https://i.pinimg.com/564x/a3/37/82/a337823e20427363e77935759a224523.jpg',
+        'Info': 'https://i.pinimg.com/564x/7c/4f/c7/7c4fc74a2cf486f42475f284a1ee3555.jpg'
+    }
+};
 
 const ResultItemSkeleton = () => (
     <div className="space-y-6">
@@ -44,46 +55,14 @@ const ResultItemSkeleton = () => (
     </div>
 );
 
-const CharacterImage = ({ item, theme, className }: { item: AnalysisResultItem, theme: Theme, className?: string }) => {
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [isGenerating, setIsGenerating] = useState(true);
-
-  useEffect(() => {
-    setImageUrl(null);
-    setIsGenerating(true);
-    const generate = async () => {
-      try {
-        const imageResult = await generateCharacterImage({
-          analysisItem: item,
-          theme: theme,
-        });
-        setImageUrl(imageResult.imageUrl);
-      } catch (error) {
-        console.error("Failed to generate character image:", error);
-      } finally {
-        setIsGenerating(false);
-      }
-    };
-    generate();
-  }, [item, theme]);
-
-
-  if (isGenerating) {
-    return <Skeleton className={cn("h-48 w-48 rounded-lg", className)} />;
-  }
-  if (imageUrl) {
-    const hint = theme === 'house' ? 'doctor expression' : 'lawyer suit expression';
-    return <Image data-ai-hint={hint} src={imageUrl} alt={theme === 'house' ? 'Dr. House' : 'Harvey Specter'} width={192} height={192} className={cn("h-48 w-48 rounded-lg object-cover shadow-lg", className)} />;
-  }
-  return null;
-};
-
-
 const AnalysisResult = ({ item, theme }: { item: AnalysisResultItem; theme: Theme }) => {
+  const imageUrl = themeImageMap[theme][item.severity];
+  const hint = theme === 'house' ? 'doctor expression' : 'lawyer suit expression';
+
   return (
     <div className="flex flex-col md:flex-row gap-6">
         <div className="md:w-48 flex-shrink-0">
-            <CharacterImage item={item} theme={theme} className="w-full h-auto md:w-48 md:h-48"/>
+             <Image data-ai-hint={hint} src={imageUrl} alt={theme === 'house' ? 'Dr. House' : 'Harvey Specter'} width={192} height={192} className="w-full h-auto md:w-48 md:h-48 rounded-lg object-cover shadow-lg" />
         </div>
         <Card className="overflow-hidden shadow-md flex-1">
             <CardHeader>
