@@ -63,7 +63,7 @@ export function AnalytiqPage() {
 
   const themeConfig = {
     house: {
-      icon: <Image data-ai-hint="doctor pulling on a glove" src="https://firebasestorage.googleapis.com/v0/b/genkit-llm-77389.appspot.com/o/house.jpg?alt=media&token=e85842ea-8940-42eb-8276-85e7a561138a" alt="Dr. House" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />,
+      icon: <Image data-ai-hint="doctor pulling on a glove" src="https://i.pinimg.com/736x/21/0d/02/210d0221905575c7b6658243fb1d6988.jpg" alt="Dr. House" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />,
       title: "Dr. House's Diagnostics",
     },
     suits: {
