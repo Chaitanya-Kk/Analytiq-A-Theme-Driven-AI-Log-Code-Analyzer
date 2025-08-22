@@ -22,16 +22,16 @@ export function ThemeSwitcher({ theme, setTheme, className }: ThemeSwitcherProps
         onClick={() => setTheme('house')}
         className="h-11 justify-center group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:p-0"
       >
-        <Stethoscope className="h-5 w-5 mr-2 group-data-[collapsible=icon]:mr-0" />
-        <span className="group-data-[collapsible=icon]:sr-only">Dr. House</span>
+        <Stethoscope className="h-5 w-5 md:mr-2 group-data-[collapsible=icon]:mr-0" />
+        <span className="hidden md:inline group-data-[collapsible=icon]:sr-only">Dr. House</span>
       </Button>
       <Button
         variant={theme === 'suits' ? 'default' : 'outline'}
         onClick={() => setTheme('suits')}
         className="h-11 justify-center group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:p-0"
       >
-        <Briefcase className="h-5 w-5 mr-2 group-data-[collapsible=icon]:mr-0" />
-        <span className="group-data-[collapsible=icon]:sr-only">Harvey Specter</span>
+        <Briefcase className="h-5 w-5 md:mr-2 group-data-[collapsible=icon]:mr-0" />
+        <span className="hidden md:inline group-data-[collapsible=icon]:sr-only">Harvey Specter</span>
       </Button>
     </div>
   );
