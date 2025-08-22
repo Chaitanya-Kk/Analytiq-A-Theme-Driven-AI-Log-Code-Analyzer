@@ -4,7 +4,7 @@ import React, { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Stethoscope, Briefcase, Bot } from 'lucide-react';
+import { Briefcase, Bot } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,6 +19,7 @@ import type { Severity, Theme } from '@/lib/types';
 import { ThemeSwitcher } from '@/components/analytiq/theme-switcher';
 import { ResultsDashboard } from '@/components/analytiq/results-dashboard';
 import { ColorSchemeSwitcher } from '@/components/analytiq/color-scheme-switcher';
+import Image from 'next/image';
 
 const analysisFormSchema = z.object({
   logs: z.string().min(20, { message: 'Please provide at least 20 characters of logs.' }).max(5000, { message: 'Logs must be less than 5000 characters.' }),
@@ -62,7 +63,7 @@ export function AnalytiqPage() {
 
   const themeConfig = {
     house: {
-      icon: <Stethoscope className="h-12 w-12 text-primary" />,
+      icon: <Image data-ai-hint="doctor pulling on a glove" src="https://firebasestorage.googleapis.com/v0/b/genkit-llm-77389.appspot.com/o/house.jpg?alt=media&token=e85842ea-8940-42eb-8276-85e7a561138a" alt="Dr. House" width={96} height={96} className="h-24 w-24 rounded-full object-cover" />,
       title: "Dr. House's Diagnostics",
       description: "It's not Lupus. It's never Lupus. Let's see what we've got here.",
     },
