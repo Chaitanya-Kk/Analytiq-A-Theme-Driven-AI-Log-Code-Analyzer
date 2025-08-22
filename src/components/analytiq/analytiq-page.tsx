@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { analyzeLogs } from '@/ai/flows/analyze-logs';
+import { generateCharacterImage } from '@/ai/flows/generate-character-image';
 import type { AnalyzeLogsOutput } from '@/ai/flows/analyze-logs';
 import type { Severity, Theme } from '@/lib/types';
 import { ThemeSwitcher } from '@/components/analytiq/theme-switcher';
@@ -20,6 +21,7 @@ import { ResultsDashboard } from '@/components/analytiq/results-dashboard';
 import { ColorSchemeSwitcher } from '@/components/analytiq/color-scheme-switcher';
 import Image from 'next/image';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarSeparator, SidebarTrigger } from '@/components/ui/sidebar';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const analysisFormSchema = z.object({
   logs: z.string().min(20, { message: 'Please provide at least 20 characters of logs.' }).max(5000, { message: 'Logs must be less than 5000 characters.' }),
@@ -30,7 +32,9 @@ export function AnalytiqPage() {
   const [commentaryTheme, setCommentaryTheme] = useState<Theme>('house');
   const [severity, setSeverity] = useState<Severity>('All');
   const [analysisOutput, setAnalysisOutput] = useState<AnalyzeLogsOutput | null>(null);
+  const [characterImageUrl, setCharacterImageUrl] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof analysisFormSchema>>({
@@ -44,12 +48,30 @@ export function AnalytiqPage() {
   const onSubmit = (values: z.infer<typeof analysisFormSchema>) => {
     startTransition(async () => {
       try {
+        setAnalysisOutput(null);
+        setCharacterImageUrl(null);
         const result = await analyzeLogs({
           ...values,
           theme: commentaryTheme,
           ...(severity !== 'All' && { severity }),
         });
         setAnalysisOutput(result);
+
+        if (result && result.analysisResults.length > 0) {
+          setIsGeneratingImage(true);
+          try {
+            const imageResult = await generateCharacterImage({
+              analysis: result,
+              theme: commentaryTheme,
+            });
+            setCharacterImageUrl(imageResult.imageUrl);
+          } catch (imageError) {
+             console.error('Image generation failed:', imageError);
+             // Do not show toast for this as it's a secondary feature
+          } finally {
+            setIsGeneratingImage(false);
+          }
+        }
       } catch (error) {
         console.error('Analysis failed:', error);
         toast({
@@ -63,11 +85,11 @@ export function AnalytiqPage() {
 
   const themeConfig = {
     house: {
-      icon: <Image data-ai-hint="doctor pulling on a glove" src="https://i.pinimg.com/736x/21/0d/02/210d0221905575c7b6658243fb1d6988.jpg" alt="Dr. House" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />,
+      icon: <Image data-ai-hint="doctor pulling on a glove" src={characterImageUrl || "https://i.pinimg.com/736x/21/0d/02/210d0221905575c7b6658243fb1d6988.jpg"} alt="Dr. House" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />,
       title: "Dr. House's Diagnostics",
     },
     suits: {
-      icon: <Briefcase className="h-8 w-8 text-primary" />,
+      icon: characterImageUrl ? <Image data-ai-hint="lawyer suit" src={characterImageUrl} alt="Harvey Specter" width={32} height={32} className="h-8 w-8 rounded-full object-cover" /> : <Briefcase className="h-8 w-8 text-primary" />,
       title: "Harvey Specter's Brief",
     },
   };
@@ -169,7 +191,7 @@ export function AnalytiqPage() {
               <PanelLeft/>
             </SidebarTrigger>
             <div className="flex items-center gap-3">
-              {themeConfig[commentaryTheme].icon}
+              {isGeneratingImage ? <Skeleton className="h-8 w-8 rounded-full" /> : themeConfig[commentaryTheme].icon}
               <h2 className="text-2xl font-bold text-foreground">{themeConfig[commentaryTheme].title}</h2>
             </div>
           </div>
