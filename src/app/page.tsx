@@ -20,7 +20,7 @@ export default function HomePage() {
                         <Bot className="h-8 w-8 text-primary" />
                         <h1 className="text-xl font-bold tracking-tight text-foreground">Analytiq</h1>
                     </div>
-                    <Link href="/analytiq">
+                    <Link href={`/analytiq?theme=${theme}`}>
                         <Button>
                             Launch Analyzer
                             <ArrowRight className="ml-2 h-4 w-4" />
@@ -40,7 +40,7 @@ export default function HomePage() {
                                 <p className="max-w-[600px] text-muted-foreground md:text-xl">
                                     Get sharp, actionable insights from your logs and code snippets, delivered with the wit of Dr. House or the confidence of Harvey Specter.
                                 </p>
-                                <Link href="/analytiq">
+                                <Link href={`/analytiq?theme=${theme}`}>
                                     <Button size="lg" className="text-lg">
                                         Start Analyzing Now
                                     </Button>

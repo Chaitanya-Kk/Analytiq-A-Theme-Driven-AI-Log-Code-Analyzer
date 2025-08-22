@@ -1,12 +1,13 @@
 
 "use client";
 
-import React, { useState, useTransition } from 'react';
+import React, { useState, useTransition, Suspense } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Briefcase, Bot, PanelLeft, Settings, Stethoscope, Code, FileText, Home } from 'lucide-react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -32,13 +33,16 @@ const analysisFormSchema = z.object({
   apiKey: z.string().optional(),
 });
 
-export function AnalytiqPage() {
-  const [commentaryTheme, setCommentaryTheme] = useState<Theme>('house');
+function AnalytiqPageComponent() {
+  const searchParams = useSearchParams();
+  const initialTheme = searchParams.get('theme') as Theme | null;
+
+  const [commentaryTheme, setCommentaryTheme] = useState<Theme>(initialTheme || 'house');
   const [analysisOutput, setAnalysisOutput] = useState<AnalyzeOutput | null>(null);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   const isMobile = useIsMobile();
-  const { setOpenMobile, state: sidebarState } = useSidebar();
+  const { setOpenMobile } = useSidebar();
 
 
   const form = useForm<z.infer<typeof analysisFormSchema>>({
@@ -267,4 +271,12 @@ export function AnalytiqPage() {
       </SidebarInset>
     </>
   );
+}
+
+export function AnalytiqPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <AnalytiqPageComponent />
+    </Suspense>
+  )
 }
