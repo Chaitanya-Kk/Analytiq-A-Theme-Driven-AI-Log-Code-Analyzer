@@ -1,12 +1,6 @@
-import type { AnalyzeLogsOutput as GenkitAnalyzeLogsOutput, AnalyzeLogsInput } from "@/ai/flows/analyze-logs";
+import type { AnalyzeLogsOutput as GenkitAnalyzeLogsOutput } from "@/ai/flows/analyze-logs";
 
-export type AnalysisResultItem = {
-  cause: string;
-  probability: number;
-  severity: "Critical" | "Warning" | "Info";
-  commentary: string;
-  recommendation: string;
-};
+export type AnalysisResultItem = GenkitAnalyzeLogsOutput['analysisResults'][0];
 
 export type AnalyzeLogsOutput = GenkitAnalyzeLogsOutput;
 

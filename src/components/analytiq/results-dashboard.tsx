@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { FileText, BarChart2, AlertTriangle, Download, Quote } from 'lucide-react';
+import { FileText, BarChart2, AlertTriangle, Download, Quote, Bot } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -20,20 +20,11 @@ interface ResultsDashboardProps {
 }
 
 const ResultItemSkeleton = () => (
-  <Card>
-    <CardHeader>
-      <Skeleton className="h-6 w-3/4" />
-      <Skeleton className="h-4 w-full mt-2" />
-    </CardHeader>
-    <CardContent className="space-y-4">
-      <div className="flex items-center justify-between">
-        <Skeleton className="h-6 w-24" />
-        <Skeleton className="h-6 w-28" />
-      </div>
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-16 w-full" />
-    </CardContent>
-  </Card>
+    <div className="space-y-4">
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
+    </div>
 );
 
 export function ResultsDashboard({ output, isLoading, theme }: ResultsDashboardProps) {
@@ -82,7 +73,8 @@ ${output.outro}
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-6">
+        <ResultItemSkeleton />
         <ResultItemSkeleton />
         <ResultItemSkeleton />
       </div>
@@ -91,30 +83,30 @@ ${output.outro}
 
   if (!output) {
     return (
-      <Card className="flex h-full min-h-[400px] items-center justify-center border-dashed shadow-inner">
-        <div className="text-center text-muted-foreground">
-          <FileText className="mx-auto h-12 w-12" />
-          <h3 className="mt-4 text-lg font-semibold">Your analysis will appear here</h3>
-          <p className="mt-1 text-sm">Submit your logs to get started.</p>
-        </div>
-      </Card>
+      <div className="flex h-full flex-col items-center justify-center rounded-lg border-2 border-dashed bg-card p-12 text-center">
+          <div className="p-4 bg-primary/10 rounded-full mb-4">
+              <Bot className="h-12 w-12 text-primary" />
+          </div>
+          <h3 className="mt-4 text-2xl font-bold tracking-tight text-foreground">Ready for Analysis</h3>
+          <p className="mt-2 max-w-md text-lg text-muted-foreground">
+              Submit your logs using the form on the left to begin the diagnostic process. Your results will appear here.
+          </p>
+      </div>
     );
   }
 
   if (output.analysisResults.length === 0) {
     return (
-       <Card className="flex h-full min-h-[400px] items-center justify-center border-dashed shadow-inner">
-        <div className="text-center text-muted-foreground">
-          <AlertTriangle className="mx-auto h-12 w-12" />
-          <h3 className="mt-4 text-lg font-semibold">No issues found</h3>
-          <p className="mt-1 text-sm">The analysis did not identify any specific issues in the provided logs.</p>
+       <div className="flex h-full flex-col items-center justify-center rounded-lg border-2 border-dashed bg-card p-12 text-center">
+          <AlertTriangle className="mx-auto h-12 w-12 text-amber-500" />
+          <h3 className="mt-4 text-2xl font-bold tracking-tight text-foreground">No Issues Found</h3>
+          <p className="mt-2 max-w-md text-lg text-muted-foreground">The analysis did not identify any specific issues in the provided logs. All clear!</p>
         </div>
-      </Card>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
        <Alert className="border-primary/50 text-primary-foreground bg-primary/10">
           <Quote className="h-5 w-5 text-primary" />
           <AlertTitle className="text-primary font-bold">
@@ -146,21 +138,21 @@ ${output.outro}
           {output.analysisResults.map((item, index) => (
             <Card key={index} className="overflow-hidden shadow-md">
               <CardHeader>
-                <CardTitle className="text-lg">{item.cause}</CardTitle>
+                <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg">{item.cause}</CardTitle>
+                    <SeverityBadge severity={item.severity} />
+                </div>
                 <CardDescription className="flex items-start gap-2 pt-2 italic text-muted-foreground">
                   <Quote className="h-4 w-4 flex-shrink-0 mt-1 text-accent" />
                   <span>{item.commentary}</span>
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center justify-between text-sm">
-                  <SeverityBadge severity={item.severity} />
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">Probability</span>
+                <div className="text-sm">
+                    <span className="font-medium text-foreground">Probability: </span>
                     <span className="text-muted-foreground">{Math.round(item.probability * 100)}%</span>
-                  </div>
+                    <Progress value={item.probability * 100} className="mt-1 h-1.5"/>
                 </div>
-                <Progress value={item.probability * 100} />
                 <div>
                   <h4 className="font-semibold">Recommendation</h4>
                   <p className="mt-1 text-sm text-muted-foreground font-mono bg-muted p-3 rounded-md overflow-x-auto">{item.recommendation}</p>

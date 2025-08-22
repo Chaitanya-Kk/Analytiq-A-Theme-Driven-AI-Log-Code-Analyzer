@@ -4,10 +4,9 @@ import React, { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Briefcase, Bot } from 'lucide-react';
+import { Briefcase, Bot, PanelLeft, Settings } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -20,6 +19,7 @@ import { ThemeSwitcher } from '@/components/analytiq/theme-switcher';
 import { ResultsDashboard } from '@/components/analytiq/results-dashboard';
 import { ColorSchemeSwitcher } from '@/components/analytiq/color-scheme-switcher';
 import Image from 'next/image';
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarSeparator, SidebarTrigger } from '@/components/ui/sidebar';
 
 const analysisFormSchema = z.object({
   logs: z.string().min(20, { message: 'Please provide at least 20 characters of logs.' }).max(5000, { message: 'Logs must be less than 5000 characters.' }),
@@ -63,67 +63,54 @@ export function AnalytiqPage() {
 
   const themeConfig = {
     house: {
-      icon: <Image data-ai-hint="doctor pulling on a glove" src="https://firebasestorage.googleapis.com/v0/b/genkit-llm-77389.appspot.com/o/house.jpg?alt=media&token=e85842ea-8940-42eb-8276-85e7a561138a" alt="Dr. House" width={96} height={96} className="h-24 w-24 rounded-full object-cover" />,
+      icon: <Image data-ai-hint="doctor pulling on a glove" src="https://firebasestorage.googleapis.com/v0/b/genkit-llm-77389.appspot.com/o/house.jpg?alt=media&token=e85842ea-8940-42eb-8276-85e7a561138a" alt="Dr. House" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />,
       title: "Dr. House's Diagnostics",
-      description: "It's not Lupus. It's never Lupus. Let's see what we've got here.",
     },
     suits: {
-      icon: <Briefcase className="h-12 w-12 text-primary" />,
+      icon: <Briefcase className="h-8 w-8 text-primary" />,
       title: "Harvey Specter's Brief",
-      description: "I don't play the odds, I play the man. Let's close this case.",
     },
   };
 
   return (
-    <div className="container mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
-      <div className="absolute top-4 right-4">
-        <ColorSchemeSwitcher />
-      </div>
-      <header className="mb-8 flex flex-col items-center text-center pt-8">
-        <div className="mb-4 flex items-center gap-2">
+    <>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2">
             <div className="p-2 bg-primary/10 rounded-full">
-                <Bot className="h-8 w-8 text-primary" />
+              <Bot className="h-8 w-8 text-primary" />
             </div>
-            <h1 className="text-4xl font-bold tracking-tight text-foreground">Analytiq</h1>
-        </div>
-        <p className="max-w-2xl text-lg text-muted-foreground">
-          Your AI-powered log analysis partner. Paste your logs, choose your style, and get actionable insights with a thematic twist.
-        </p>
-        <ThemeSwitcher theme={commentaryTheme} setTheme={setCommentaryTheme} className="mt-6" />
-      </header>
+            <div>
+              <h1 className="text-xl font-bold tracking-tight text-foreground">Analytiq</h1>
+              <p className="text-xs text-muted-foreground">AI Log Analyzer</p>
+            </div>
+          </div>
+        </SidebarHeader>
 
-      <main className="grid grid-cols-1 gap-8 lg:grid-cols-5">
-        <div className="lg:col-span-2">
-          <Card className="sticky top-8 shadow-lg">
-            <CardHeader className="text-center">
-              <div className="mx-auto mb-4">{themeConfig[commentaryTheme].icon}</div>
-              <CardTitle className="text-2xl">{themeConfig[commentaryTheme].title}</CardTitle>
-              <CardDescription>{themeConfig[commentaryTheme].description}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  <FormField
-                    control={form.control}
-                    name="logs"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>System Logs</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            placeholder="Paste your system logs, application errors, network events, or security alerts here..."
-                            className="min-h-[200px] resize-y"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <SidebarContent className="p-2">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 flex flex-col h-full">
+              <FormField
+                control={form.control}
+                name="logs"
+                render={({ field }) => (
+                  <FormItem className="flex-grow flex flex-col">
+                    <FormLabel>System Logs</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Paste your system logs here..."
+                        className="min-h-[200px] resize-y flex-grow"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="space-y-2">
+                <FormLabel>Analysis Options</FormLabel>
+                <div className="grid grid-cols-1 gap-2">
                     <FormItem>
-                      <FormLabel>Severity</FormLabel>
                       <Select onValueChange={(value) => setSeverity(value as Severity)} defaultValue={severity}>
                         <FormControl>
                           <SelectTrigger>
@@ -143,27 +130,52 @@ export function AnalytiqPage() {
                       name="apiKey"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>API Key (Optional)</FormLabel>
                           <FormControl>
-                            <Input placeholder="Enter API key" {...field} />
+                            <Input placeholder="API Key (Optional)" {...field} />
                           </FormControl>
                         </FormItem>
                       )}
                     />
-                  </div>
-                  <Button type="submit" className="w-full" disabled={isPending}>
-                    {isPending ? 'Analyzing...' : 'Analyze Logs'}
-                  </Button>
-                </form>
-              </Form>
-            </CardContent>
-          </Card>
-        </div>
+                </div>
+              </div>
+              
+              <Button type="submit" className="w-full" disabled={isPending}>
+                {isPending ? 'Analyzing...' : 'Analyze Logs'}
+              </Button>
+            </form>
+          </Form>
+        </SidebarContent>
 
-        <div className="lg:col-span-3">
+        <SidebarFooter className="p-2">
+          <ThemeSwitcher theme={commentaryTheme} setTheme={setCommentaryTheme} />
+          <SidebarSeparator />
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <Settings />
+                Settings
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+                <ColorSchemeSwitcher />
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <div className="p-4 sm:p-6 lg:p-8 h-full">
+          <div className="flex items-center gap-4 mb-8">
+            <SidebarTrigger className="md:hidden">
+              <PanelLeft/>
+            </SidebarTrigger>
+            <div className="flex items-center gap-3">
+              {themeConfig[commentaryTheme].icon}
+              <h2 className="text-2xl font-bold text-foreground">{themeConfig[commentaryTheme].title}</h2>
+            </div>
+          </div>
           <ResultsDashboard output={analysisOutput} isLoading={isPending} theme={commentaryTheme} />
         </div>
-      </main>
-    </div>
+      </SidebarInset>
+    </>
   );
 }
