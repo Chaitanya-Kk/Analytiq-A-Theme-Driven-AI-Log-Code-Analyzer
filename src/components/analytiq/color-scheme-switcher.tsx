@@ -1,36 +1,43 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { useSidebar } from '@/components/ui/sidebar';
 
 export function ColorSchemeSwitcher() {
-  const [theme, setTheme] = useState<'dark' | 'light' | null>(null);
-  const { state } = useSidebar();
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-    setTheme(currentTheme);
+    setMounted(true);
+    const storedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null;
+    const initialTheme = storedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    setTheme(initialTheme);
   }, []);
-
+  
   useEffect(() => {
-    if (theme) {
-      if (theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
+    if (mounted) {
+      if (theme === 'light') {
         document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
       }
     }
-  }, [theme]);
+  }, [theme, mounted]);
 
   const toggleTheme = () => {
     setTheme(prevTheme => (prevTheme === 'light' ? 'dark' : 'light'));
   };
 
-  if (theme === null) {
-    return null;
+  if (!mounted) {
+    return  <Button variant="ghost" className="w-full justify-start">
+      <Sun className="mr-2 h-4 w-4" />
+      <span>Light Mode</span>
+    </Button>;
   }
 
   return (

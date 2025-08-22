@@ -14,6 +14,7 @@ import type { Theme } from '@/lib/types';
 import { SeverityBadge } from '@/components/analytiq/severity-badge';
 import { SeverityChart } from '@/components/analytiq/severity-chart';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { cn } from '@/lib/utils';
 
 interface ResultsDashboardProps {
   output: AnalyzeLogsOutput | null;
