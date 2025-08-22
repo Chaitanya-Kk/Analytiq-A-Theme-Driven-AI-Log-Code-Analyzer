@@ -1,3 +1,5 @@
+import type { AnalyzeLogsOutput as GenkitAnalyzeLogsOutput } from "@/ai/flows/analyze-logs";
+
 export type AnalysisResultItem = {
   cause: string;
   probability: number;
@@ -6,10 +8,7 @@ export type AnalysisResultItem = {
   recommendation: string;
 };
 
-export type AnalyzeLogsOutput = {
-  analysisResults: AnalysisResultItem[];
-  trends?: string;
-};
+export type AnalyzeLogsOutput = GenkitAnalyzeLogsOutput;
 
 export type Theme = "house" | "suits";
 

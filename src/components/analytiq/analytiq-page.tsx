@@ -14,7 +14,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { analyzeLogs } from '@/ai/flows/analyze-logs';
-import type { AnalyzeLogsOutput, Severity, Theme } from '@/lib/types';
+import type { AnalyzeLogsOutput } from '@/ai/flows/analyze-logs';
+import type { Severity, Theme } from '@/lib/types';
 import { ThemeSwitcher } from '@/components/analytiq/theme-switcher';
 import { ResultsDashboard } from '@/components/analytiq/results-dashboard';
 import { ColorSchemeSwitcher } from '@/components/analytiq/color-scheme-switcher';
@@ -61,12 +62,12 @@ export function AnalytiqPage() {
 
   const themeConfig = {
     house: {
-      icon: <Stethoscope className="h-10 w-10 text-primary" />,
+      icon: <Stethoscope className="h-12 w-12 text-primary" />,
       title: "Dr. House's Diagnostics",
       description: "It's not Lupus. It's never Lupus. Let's see what we've got here.",
     },
     suits: {
-      icon: <Briefcase className="h-10 w-10 text-primary" />,
+      icon: <Briefcase className="h-12 w-12 text-primary" />,
       title: "Harvey Specter's Brief",
       description: "I don't play the odds, I play the man. Let's close this case.",
     },
@@ -94,7 +95,7 @@ export function AnalytiqPage() {
         <div className="lg:col-span-2">
           <Card className="sticky top-8 shadow-lg">
             <CardHeader className="text-center">
-              <div className="mx-auto mb-2">{themeConfig[commentaryTheme].icon}</div>
+              <div className="mx-auto mb-4">{themeConfig[commentaryTheme].icon}</div>
               <CardTitle className="text-2xl">{themeConfig[commentaryTheme].title}</CardTitle>
               <CardDescription>{themeConfig[commentaryTheme].description}</CardDescription>
             </CardHeader>

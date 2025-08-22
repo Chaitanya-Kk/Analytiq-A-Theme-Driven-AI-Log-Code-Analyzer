@@ -19,6 +19,7 @@ const AnalyzeLogsInputSchema = z.object({
 export type AnalyzeLogsInput = z.infer<typeof AnalyzeLogsInputSchema>;
 
 const AnalyzeLogsOutputSchema = z.object({
+  intro: z.string().describe("An introductory remark in the character's voice."),
   analysisResults: z.array(
     z.object({
       cause: z.string().describe('Probable cause of the issue.'),
@@ -29,6 +30,7 @@ const AnalyzeLogsOutputSchema = z.object({
     })
   ).describe('Analysis results for the input logs.'),
   trends: z.string().optional().describe('Trends and frequency of errors (if available).'),
+  outro: z.string().describe("A concluding remark in the character's voice."),
 });
 export type AnalyzeLogsOutput = z.infer<typeof AnalyzeLogsOutputSchema>;
 
@@ -58,15 +60,18 @@ You will adapt your commentary to the selected theme:
 - Dr. House (house): witty, sarcastic, diagnostic remarks.
 - Harvey Specter/Suits (suits): sharp, strategic guidance, prioritizing critical issues.
 
-Analyze the logs and provide the following information for each identified issue:
+Start with an introductory remark in character.
+Then, analyze the logs and provide the following information for each identified issue:
 - cause: Probable cause of the issue.
 - probability: Probability score for the cause (0-1).
 - severity: Severity of the issue (Critical, Warning, or Info).
 - commentary: Theme-based commentary on the issue.
 - recommendation: Actionable recommendation to mitigate the issue.
+Finish with a concluding remark in character.
 
 Return the analysis results in the following JSON format:
 {
+  "intro": "string",
   "analysisResults": [
     {
       "cause": "string",
@@ -76,7 +81,8 @@ Return the analysis results in the following JSON format:
       "recommendation": "string"
     }
   ],
-  "trends": "string" //Optional trends and frequency of errors if detected
+  "trends": "string", //Optional trends and frequency of errors if detected
+  "outro": "string"
 }
 `,
 });
