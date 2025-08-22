@@ -1,10 +1,11 @@
+
 "use client";
 
 import React, { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Briefcase, Bot, PanelLeft, Settings } from 'lucide-react';
+import { Briefcase, Bot, PanelLeft, Settings, Stethoscope } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -19,9 +20,7 @@ import type { Severity, Theme } from '@/lib/types';
 import { ThemeSwitcher } from '@/components/analytiq/theme-switcher';
 import { ResultsDashboard } from '@/components/analytiq/results-dashboard';
 import { ColorSchemeSwitcher } from '@/components/analytiq/color-scheme-switcher';
-import Image from 'next/image';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarSeparator, SidebarTrigger } from '@/components/ui/sidebar';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const analysisFormSchema = z.object({
   logs: z.string().min(20, { message: 'Please provide at least 20 characters of logs.' }).max(5000, { message: 'Logs must be less than 5000 characters.' }),
@@ -50,6 +49,8 @@ export function AnalytiqPage() {
       try {
         setAnalysisOutput(null);
         setCharacterImageUrl(null);
+        setIsGeneratingImage(true);
+
         const result = await analyzeLogs({
           ...values,
           theme: commentaryTheme,
@@ -58,7 +59,6 @@ export function AnalytiqPage() {
         setAnalysisOutput(result);
 
         if (result && result.analysisResults.length > 0) {
-          setIsGeneratingImage(true);
           try {
             const imageResult = await generateCharacterImage({
               analysis: result,
@@ -71,6 +71,8 @@ export function AnalytiqPage() {
           } finally {
             setIsGeneratingImage(false);
           }
+        } else {
+            setIsGeneratingImage(false);
         }
       } catch (error) {
         console.error('Analysis failed:', error);
@@ -79,17 +81,18 @@ export function AnalytiqPage() {
           title: 'Analysis Failed',
           description: 'An error occurred while analyzing the logs. Please try again.',
         });
+        setIsGeneratingImage(false);
       }
     });
   };
 
   const themeConfig = {
     house: {
-      icon: <Image data-ai-hint="doctor pulling on a glove" src={characterImageUrl || "https://i.pinimg.com/736x/21/0d/02/210d0221905575c7b6658243fb1d6988.jpg"} alt="Dr. House" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />,
+      icon: <Stethoscope className="h-8 w-8 text-primary" />,
       title: "Dr. House's Diagnostics",
     },
     suits: {
-      icon: characterImageUrl ? <Image data-ai-hint="lawyer suit" src={characterImageUrl} alt="Harvey Specter" width={32} height={32} className="h-8 w-8 rounded-full object-cover" /> : <Briefcase className="h-8 w-8 text-primary" />,
+      icon: <Briefcase className="h-8 w-8 text-primary" />,
       title: "Harvey Specter's Brief",
     },
   };
@@ -161,8 +164,8 @@ export function AnalytiqPage() {
                 </div>
               </div>
               
-              <Button type="submit" className="w-full" disabled={isPending}>
-                {isPending ? 'Analyzing...' : 'Analyze Logs'}
+              <Button type="submit" className="w-full" disabled={isPending || isGeneratingImage}>
+                {isPending ? 'Analyzing...' : isGeneratingImage ? 'Generating Persona...' : 'Analyze Logs'}
               </Button>
             </form>
           </Form>
@@ -191,11 +194,17 @@ export function AnalytiqPage() {
               <PanelLeft/>
             </SidebarTrigger>
             <div className="flex items-center gap-3">
-              {isGeneratingImage ? <Skeleton className="h-8 w-8 rounded-full" /> : themeConfig[commentaryTheme].icon}
+              {themeConfig[commentaryTheme].icon}
               <h2 className="text-2xl font-bold text-foreground">{themeConfig[commentaryTheme].title}</h2>
             </div>
           </div>
-          <ResultsDashboard output={analysisOutput} isLoading={isPending} theme={commentaryTheme} />
+          <ResultsDashboard 
+            output={analysisOutput} 
+            isLoading={isPending} 
+            theme={commentaryTheme} 
+            characterImageUrl={characterImageUrl} 
+            isGeneratingImage={isGeneratingImage}
+          />
         </div>
       </SidebarInset>
     </>

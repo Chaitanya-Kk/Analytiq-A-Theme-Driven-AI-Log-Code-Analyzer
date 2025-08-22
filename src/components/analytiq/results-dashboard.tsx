@@ -1,6 +1,8 @@
+
 "use client";
 
 import React from 'react';
+import Image from 'next/image';
 import { FileText, BarChart2, AlertTriangle, Download, Quote, Bot } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,17 +19,32 @@ interface ResultsDashboardProps {
   output: AnalyzeLogsOutput | null;
   isLoading: boolean;
   theme: Theme;
+  characterImageUrl: string | null;
+  isGeneratingImage: boolean;
 }
 
 const ResultItemSkeleton = () => (
-    <div className="space-y-4">
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-4 w-1/2" />
+    <div className="space-y-6">
+        <div className="flex gap-6">
+            <Skeleton className="h-48 w-48 rounded-lg hidden md:block" />
+            <div className="flex-1 space-y-4">
+                <Skeleton className="h-8 w-3/4" />
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-10 w-1/2" />
+            </div>
+        </div>
+         <div className="flex gap-6">
+            <Skeleton className="h-48 w-48 rounded-lg hidden md:block" />
+            <div className="flex-1 space-y-4">
+                <Skeleton className="h-8 w-3/4" />
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-10 w-1/2" />
+            </div>
+        </div>
     </div>
 );
 
-export function ResultsDashboard({ output, isLoading, theme }: ResultsDashboardProps) {
+export function ResultsDashboard({ output, isLoading, theme, characterImageUrl, isGeneratingImage }: ResultsDashboardProps) {
 
   const handleExport = () => {
     if (!output) return;
@@ -71,14 +88,19 @@ ${output.outro}
     URL.revokeObjectURL(url);
   };
 
+  const CharacterImage = ({ className }: { className?: string }) => {
+    if (isGeneratingImage) {
+      return <Skeleton className={cn("h-48 w-48 rounded-lg", className)} />;
+    }
+    if (characterImageUrl) {
+      const hint = theme === 'house' ? 'doctor pulling on a glove' : 'lawyer suit';
+      return <Image data-ai-hint={hint} src={characterImageUrl} alt={theme === 'house' ? 'Dr. House' : 'Harvey Specter'} width={192} height={192} className={cn("h-48 w-48 rounded-lg object-cover shadow-lg", className)} />;
+    }
+    return null;
+  };
+
   if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <ResultItemSkeleton />
-        <ResultItemSkeleton />
-        <ResultItemSkeleton />
-      </div>
-    );
+    return <ResultItemSkeleton />;
   }
 
   if (!output) {
@@ -134,31 +156,36 @@ ${output.outro}
             Export Report
           </Button>
         </div>
-        <TabsContent value="results" className="mt-4 space-y-4">
+        <TabsContent value="results" className="mt-4 space-y-8">
           {output.analysisResults.map((item, index) => (
-            <Card key={index} className="overflow-hidden shadow-md">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg">{item.cause}</CardTitle>
-                    <SeverityBadge severity={item.severity} />
+            <div key={index} className="flex flex-col md:flex-row gap-6">
+                <div className="md:w-48 flex-shrink-0">
+                    <CharacterImage className="w-full h-auto md:w-48 md:h-48"/>
                 </div>
-                <CardDescription className="flex items-start gap-2 pt-2 italic text-muted-foreground">
-                  <Quote className="h-4 w-4 flex-shrink-0 mt-1 text-accent" />
-                  <span>{item.commentary}</span>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="text-sm">
-                    <span className="font-medium text-foreground">Probability: </span>
-                    <span className="text-muted-foreground">{Math.round(item.probability * 100)}%</span>
-                    <Progress value={item.probability * 100} className="mt-1 h-1.5"/>
-                </div>
-                <div>
-                  <h4 className="font-semibold">Recommendation</h4>
-                  <p className="mt-1 text-sm text-muted-foreground font-mono bg-muted p-3 rounded-md overflow-x-auto">{item.recommendation}</p>
-                </div>
-              </CardContent>
-            </Card>
+                <Card className="overflow-hidden shadow-md flex-1">
+                    <CardHeader>
+                        <div className="flex items-center justify-between">
+                            <CardTitle className="text-lg">{item.cause}</CardTitle>
+                            <SeverityBadge severity={item.severity} />
+                        </div>
+                        <CardDescription className="flex items-start gap-2 pt-2 italic text-muted-foreground">
+                        <Quote className="h-4 w-4 flex-shrink-0 mt-1 text-accent" />
+                        <span>{item.commentary}</span>
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="text-sm">
+                            <span className="font-medium text-foreground">Probability: </span>
+                            <span className="text-muted-foreground">{Math.round(item.probability * 100)}%</span>
+                            <Progress value={item.probability * 100} className="mt-1 h-1.5"/>
+                        </div>
+                        <div>
+                        <h4 className="font-semibold">Recommendation</h4>
+                        <p className="mt-1 text-sm text-muted-foreground font-mono bg-muted p-3 rounded-md overflow-x-auto">{item.recommendation}</p>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
           ))}
         </TabsContent>
         <TabsContent value="trends" className="mt-4">
