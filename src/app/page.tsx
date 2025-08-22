@@ -1,8 +1,113 @@
 
-import { AuthPage } from "@/components/auth/auth-page";
+"use client";
 
-export default function Home() {
-  return (
-      <AuthPage />
-  );
+import React from 'react';
+import Link from 'next/link';
+import { Bot, Code, FileText, ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ThemeSwitcher } from '@/components/analytiq/theme-switcher';
+
+export default function HomePage() {
+    return (
+        <div className="flex flex-col min-h-screen bg-background">
+            <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                <div className="container flex h-14 max-w-screen-2xl items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <Bot className="h-8 w-8 text-primary" />
+                        <h1 className="text-xl font-bold tracking-tight text-foreground">Analytiq</h1>
+                    </div>
+                    <Link href="/analytiq">
+                        <Button>
+                            Launch Analyzer
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                    </Link>
+                </div>
+            </header>
+            
+            <main className="flex-1">
+                <section className="relative w-full py-20 md:py-32 lg:py-40">
+                    <div className="container px-4 md:px-6">
+                        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+                            <div className="flex flex-col items-start justify-center space-y-6">
+                                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl/none text-foreground">
+                                    Theme-Driven AI Analysis for Logs & Code
+                                </h1>
+                                <p className="max-w-[600px] text-muted-foreground md:text-xl">
+                                    Get sharp, actionable insights from your logs and code snippets, delivered with the wit of Dr. House or the confidence of Harvey Specter.
+                                </p>
+                                <Link href="/analytiq">
+                                    <Button size="lg" className="text-lg">
+                                        Start Analyzing Now
+                                    </Button>
+                                </Link>
+                            </div>
+                            <div className="flex items-center justify-center">
+                               <div className="relative w-full max-w-md">
+                                    <div className="absolute top-0 -left-4 w-72 h-72 bg-primary/20 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+                                    <div className="absolute top-0 -right-4 w-72 h-72 bg-accent/20 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+                                    <div className="absolute -bottom-8 left-20 w-72 h-72 bg-secondary/20 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
+                                    <Card className="relative z-10 shadow-2xl">
+                                        <CardHeader>
+                                            <CardTitle>Choose Your Persona</CardTitle>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <ThemeSwitcher theme="house" setTheme={() => {}} />
+                                        </CardContent>
+                                    </Card>
+                               </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="w-full py-12 md:py-24 lg:py-32 bg-muted/40">
+                    <div className="container px-4 md:px-6">
+                        <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                            <div className="space-y-2">
+                                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">How It Works</h2>
+                                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                                    Analytiq transforms raw data into intelligent, themed commentary in three simple steps.
+                                </p>
+                            </div>
+                        </div>
+                        <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-3 lg:max-w-none mt-12">
+                            <div className="grid gap-2 text-center">
+                                <div className="flex justify-center items-center">
+                                    <div className="flex items-center justify-center rounded-full bg-primary/10 p-4 mb-4">
+                                        <FileText className="h-10 w-10 text-primary" />
+                                    </div>
+                                </div>
+                                <h3 className="text-xl font-bold">1. Submit Your Data</h3>
+                                <p className="text-muted-foreground">Paste in your system logs or a code snippet that needs review. No setup required.</p>
+                            </div>
+                            <div className="grid gap-2 text-center">
+                                <div className="flex justify-center items-center">
+                                    <div className="flex items-center justify-center rounded-full bg-primary/10 p-4 mb-4">
+                                        <Bot className="h-10 w-10 text-primary" />
+                                    </div>
+                                </div>
+                                <h3 className="text-xl font-bold">2. Choose a Theme</h3>
+                                <p className="text-muted-foreground">Select your preferred AI persona—Dr. House for biting diagnostics or Harvey Specter for strategic takedowns.</p>
+                            </div>
+                            <div className="grid gap-2 text-center">
+                               <div className="flex justify-center items-center">
+                                    <div className="flex items-center justify-center rounded-full bg-primary/10 p-4 mb-4">
+                                        <Code className="h-10 w-10 text-primary" />
+                                    </div>
+                                </div>
+                                <h3 className="text-xl font-bold">3. Get Actionable Insights</h3>
+                                <p className="text-muted-foreground">Receive a detailed analysis, complete with severity, cause, and a themed recommendation.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+             <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
+                <p className="text-xs text-muted-foreground">&copy; 2024 Analytiq. All rights reserved.</p>
+            </footer>
+        </div>
+    );
 }
+

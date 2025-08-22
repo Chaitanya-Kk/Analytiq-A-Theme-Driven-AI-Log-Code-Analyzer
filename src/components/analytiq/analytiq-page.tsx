@@ -5,8 +5,7 @@ import React, { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Briefcase, Bot, PanelLeft, Settings, Stethoscope, Code, FileText, LogOut } from 'lucide-react';
-import Image from 'next/image';
+import { Briefcase, Bot, PanelLeft, Settings, Stethoscope, Code, FileText, Home } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -25,7 +24,6 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarInset, SidebarMenu, Side
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useSidebar } from '@/components/ui/sidebar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { useAuth } from '@/hooks/use-auth';
 
 
 const analysisFormSchema = z.object({
@@ -41,7 +39,6 @@ export function AnalytiqPage() {
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const { setOpenMobile } = useSidebar();
-  const { user, logout } = useAuth();
 
 
   const form = useForm<z.infer<typeof analysisFormSchema>>({
@@ -115,8 +112,8 @@ export function AnalytiqPage() {
   return (
     <>
       <Sidebar>
-        <div className="flex items-center gap-2 p-2">
-            <div className="p-2 bg-primary/10 rounded-full">
+        <div className="flex items-center gap-2 p-4 border-b border-border/20">
+            <div className="p-2 bg-primary/10 rounded-lg">
               <Bot className="h-8 w-8 text-primary" />
             </div>
             <div>
@@ -127,6 +124,14 @@ export function AnalytiqPage() {
 
         <SidebarContent className="p-2">
             <SidebarMenu>
+                 <SidebarMenuItem>
+                    <Link href="/" className="w-full">
+                        <SidebarMenuButton>
+                            <Home />
+                            Home
+                        </SidebarMenuButton>
+                    </Link>
+                </SidebarMenuItem>
                 <SidebarMenuItem>
                     <SidebarMenuButton isActive={true}>
                         <Bot />
@@ -144,7 +149,7 @@ export function AnalytiqPage() {
             </SidebarMenu>
             <SidebarSeparator />
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 flex flex-col h-full">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 flex flex-col h-full p-2">
               <FormField
                 control={form.control}
                 name="analysisType"
@@ -223,27 +228,10 @@ export function AnalytiqPage() {
           </Form>
         </SidebarContent>
 
-        <SidebarFooter className="p-2">
+        <SidebarFooter className="p-2 border-t border-border/20">
           <ThemeSwitcher theme={commentaryTheme} setTheme={setCommentaryTheme} />
           <SidebarSeparator />
           <SidebarMenu>
-            {user && (
-                 <SidebarMenuItem>
-                     <div className="flex items-center gap-2">
-                         {user.photoURL && <Image src={user.photoURL} alt={user.displayName || 'user'} width={32} height={32} className="rounded-full" />}
-                         <div className="flex flex-col">
-                            <span className="text-sm font-semibold">{user.displayName}</span>
-                            <span className="text-xs text-muted-foreground">{user.email}</span>
-                         </div>
-                     </div>
-                 </SidebarMenuItem>
-            )}
-            <SidebarMenuItem>
-                <SidebarMenuButton onClick={logout}>
-                    <LogOut />
-                    Logout
-                </SidebarMenuButton>
-            </SidebarMenuItem>
              <SidebarMenuItem>
                 <ColorSchemeSwitcher />
             </SidebarMenuItem>
@@ -252,7 +240,7 @@ export function AnalytiqPage() {
       </Sidebar>
       <SidebarInset>
         <div className="p-4 sm:p-6 lg:p-8 h-full">
-          <div className="flex items-center gap-4 mb-8">
+          <header className="flex items-center gap-4 mb-8">
             <SidebarTrigger className="md:hidden">
               <PanelLeft/>
             </SidebarTrigger>
@@ -260,12 +248,14 @@ export function AnalytiqPage() {
               {themeConfig[commentaryTheme].icon}
               <h2 className="text-2xl font-bold text-foreground">{themeConfig[commentaryTheme].title}</h2>
             </div>
-          </div>
-          <ResultsDashboard 
-            output={analysisOutput} 
-            isLoading={isPending} 
-            theme={commentaryTheme}
-          />
+          </header>
+          <main>
+            <ResultsDashboard 
+              output={analysisOutput} 
+              isLoading={isPending} 
+              theme={commentaryTheme}
+            />
+          </main>
         </div>
       </SidebarInset>
     </>

@@ -4,24 +4,24 @@
 
 @layer base {
   :root {
-    --background: 208 100% 97%;
+    --background: 210 40% 98%;
     --foreground: 224 71.4% 4.1%;
-    --card: 255 100% 100%;
+    --card: 210 40% 100%;
     --card-foreground: 224 71.4% 4.1%;
-    --popover: 255 100% 100%;
+    --popover: 210 40% 100%;
     --popover-foreground: 224 71.4% 4.1%;
     --primary: 197 76% 53%;
     --primary-foreground: 210 20% 98%;
-    --secondary: 220 13% 91%;
+    --secondary: 215 20% 90%;
     --secondary-foreground: 220 14.3% 9.1%;
-    --muted: 220 13% 94%;
+    --muted: 215 20% 95%;
     --muted-foreground: 220 8.9% 46.1%;
     --accent: 340 82% 52%;
     --accent-foreground: 210 20% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 20% 98%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
+    --border: 215 20% 85%;
+    --input: 215 20% 88%;
     --ring: 197 76% 45%;
     --radius: 0.5rem;
     --chart-1: 197 76% 53%;
@@ -29,7 +29,7 @@
     --chart-3: 48 96% 50%;
     --sidebar-background: 215 30% 12%;
     --sidebar-foreground: 210 20% 98%;
-    --sidebar-border: 215 28% 18%;
+    --sidebar-border: 215 28% 22%;
     --sidebar-accent: 197 76% 53%;
     --sidebar-accent-foreground: 210 20% 98%;
     --sidebar-ring: 197 76% 45%;
@@ -46,7 +46,7 @@
     --primary-foreground: 210 20% 98%;
     --secondary: 215 27.9% 16.9%;
     --secondary-foreground: 210 20% 98%;
-    --muted: 215 27.9% 16.9%;
+    --muted: 215 27.9% 12%;
     --muted-foreground: 217.9 10.6% 64.9%;
     --accent: 340 82% 52%;
     --accent-foreground: 210 20% 98%;
@@ -74,4 +74,13 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+@layer utilities {
+    .animation-delay-2000 {
+        animation-delay: 2000ms;
+    }
+    .animation-delay-4000 {
+        animation-delay: 4000ms;
+    }
 }

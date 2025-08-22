@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -20,6 +21,7 @@ export function ThemeSwitcher({ theme, setTheme, className }: ThemeSwitcherProps
       <Button
         variant={theme === 'house' ? 'default' : 'outline'}
         onClick={() => setTheme('house')}
+        className="h-11"
       >
         <Stethoscope className="h-5 w-5 mr-2" />
         Dr. House
@@ -27,6 +29,7 @@ export function ThemeSwitcher({ theme, setTheme, className }: ThemeSwitcherProps
       <Button
         variant={theme === 'suits' ? 'default' : 'outline'}
         onClick={() => setTheme('suits')}
+        className="h-11"
       >
         <Briefcase className="h-5 w-5 mr-2" />
         Harvey Specter

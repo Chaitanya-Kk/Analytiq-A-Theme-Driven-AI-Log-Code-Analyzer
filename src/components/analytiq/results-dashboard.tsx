@@ -62,9 +62,9 @@ const AnalysisResult = ({ item, theme }: { item: AnalysisResultItem; theme: Them
   return (
     <div className="flex flex-col md:flex-row gap-6">
         <div className="md:w-48 flex-shrink-0">
-             <Image data-ai-hint={hint} src={imageUrl} alt={theme === 'house' ? 'Dr. House' : 'Harvey Specter'} width={192} height={192} className="w-full h-auto md:w-48 md:h-48 rounded-lg object-cover shadow-lg" />
+             <Image data-ai-hint={hint} src={imageUrl} alt={theme === 'house' ? 'Dr. House' : 'Harvey Specter'} width={192} height={192} className="w-full h-auto md:w-48 md:h-48 rounded-lg object-cover shadow-lg border" />
         </div>
-        <Card className="overflow-hidden shadow-md flex-1">
+        <Card className="overflow-hidden shadow-md flex-1 border-border/60">
             <CardHeader>
                 <div className="flex items-center justify-between">
                     <CardTitle className="text-lg font-mono">{item.cause}</CardTitle>
@@ -83,7 +83,7 @@ const AnalysisResult = ({ item, theme }: { item: AnalysisResultItem; theme: Them
                 </div>
                 <div>
                 <h4 className="font-semibold">Recommendation</h4>
-                <p className="mt-1 text-sm text-muted-foreground font-mono bg-muted p-3 rounded-md overflow-x-auto">{item.recommendation}</p>
+                <p className="mt-1 text-sm text-muted-foreground font-mono bg-muted/50 p-3 rounded-md overflow-x-auto border">{item.recommendation}</p>
                 </div>
             </CardContent>
         </Card>
@@ -143,7 +143,7 @@ ${output.outro}
 
   if (!output) {
     return (
-      <div className="flex h-full flex-col items-center justify-center rounded-lg border-2 border-dashed bg-card p-12 text-center">
+      <div className="flex h-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/80 bg-card p-12 text-center">
           <div className="p-4 bg-primary/10 rounded-full mb-4">
               <Bot className="h-12 w-12 text-primary" />
           </div>
@@ -157,7 +157,7 @@ ${output.outro}
 
   if (output.analysisResults.length === 0) {
     return (
-       <div className="flex h-full flex-col items-center justify-center rounded-lg border-2 border-dashed bg-card p-12 text-center">
+       <div className="flex h-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/80 bg-card p-12 text-center">
           <AlertTriangle className="mx-auto h-12 w-12 text-amber-500" />
           <h3 className="mt-4 text-2xl font-bold tracking-tight text-foreground">No Issues Found</h3>
           <p className="mt-2 max-w-md text-lg text-muted-foreground">The analysis did not identify any specific issues in the provided input. All clear!</p>
@@ -200,7 +200,7 @@ ${output.outro}
           ))}
         </TabsContent>
         <TabsContent value="trends" className="mt-4">
-          <Card className="shadow-md">
+          <Card className="shadow-md border-border/60">
             <CardHeader>
               <CardTitle>Overview</CardTitle>
             </CardHeader>
