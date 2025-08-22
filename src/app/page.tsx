@@ -1,14 +1,17 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Bot, Code, FileText, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ThemeSwitcher } from '@/components/analytiq/theme-switcher';
+import type { Theme } from '@/lib/types';
 
 export default function HomePage() {
+    const [theme, setTheme] = useState<Theme>('house');
+
     return (
         <div className="flex flex-col min-h-screen bg-background">
             <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -53,7 +56,7 @@ export default function HomePage() {
                                             <CardTitle>Choose Your Persona</CardTitle>
                                         </CardHeader>
                                         <CardContent>
-                                            <ThemeSwitcher theme="house" setTheme={() => {}} />
+                                            <ThemeSwitcher theme={theme} setTheme={setTheme} />
                                         </CardContent>
                                     </Card>
                                </div>
