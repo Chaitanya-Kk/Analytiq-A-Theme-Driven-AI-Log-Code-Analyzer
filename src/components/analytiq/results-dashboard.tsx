@@ -25,7 +25,7 @@ const themeImageMap: Record<Theme, Record<AnalysisResultItem['severity'], string
     house: {
         'Critical': 'https://i.pinimg.com/736x/bc/9a/3c/bc9a3cf371ffd151c53d91f69413fc20.jpg',
         'Warning': 'https://i.pinimg.com/1200x/5a/83/b8/5a83b8c733c8216af9c6c6c19959bf1e.jpg',
-        'Info': 'https://i.pinimg.com/736x/d1/a1/3f/d1a13f2b4e29c0887b2692c6421ffc4f.jpg',
+        'Info': 'https://i.pinimg.com/736x/d1/a1/3f/d1/a1/3f2b4e29c0887b2692c6421ffc4f.jpg',
     },
     suits: {
         'Critical': 'https://i.pinimg.com/736x/0a/c8/d6/0ac8d622dc60bbf40d172181d836f287.jpg',
@@ -77,7 +77,7 @@ const AnalysisResult = ({ item, theme }: { item: AnalysisResultItem; theme: Them
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="text-sm">
-                    <span className="font-medium text-foreground">Confidence: </span>
+                    <span className="font-medium text-foreground">Confidence: </span> 
                     <span className="text-muted-foreground">{Math.round(item.probability * 100)}%</span>
                     <Progress value={item.probability * 100} className="mt-1 h-1.5"/>
                 </div>
@@ -235,3 +235,5 @@ ${output.outro}
     </div>
   );
 }
+
+    
