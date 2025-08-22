@@ -1,93 +1,89 @@
 'use server';
 /**
- * @fileOverview A log analysis AI agent with theme-based commentary.
+ * @fileOverview An AI agent for analyzing logs and developer code with theme-based commentary.
  *
- * - analyzeLogs - A function that handles the log analysis process.
- * - AnalyzeLogsInput - The input type for the analyzeLogs function.
- * - AnalyzeLogsOutput - The return type for the analyzeLogs function.
+ * - analyzeInput - A function that handles the analysis process for logs or code.
+ * - AnalyzeInput - The input type for the analyzeInput function.
+ * - AnalyzeOutput - The return type for the analyzeInput function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const AnalyzeLogsInputSchema = z.object({
-  logs: z.string().describe('System logs, application errors, network events, and security alerts to be analyzed.'),
+const AnalyzeInputSchema = z.object({
+  inputText: z.string().describe('System logs, application errors, or developer code to be analyzed.'),
+  analysisType: z.enum(['logs', 'code']).describe('The type of input to analyze.'),
   theme: z.enum(['house', 'suits']).describe('The theme to use for the commentary (Dr. House or Harvey Specter).'),
   apiKey: z.string().optional().describe('Optional API key for external services or scoring.'),
 });
-export type AnalyzeLogsInput = z.infer<typeof AnalyzeLogsInputSchema>;
+export type AnalyzeInput = z.infer<typeof AnalyzeInputSchema>;
 
-const AnalyzeLogsOutputSchema = z.object({
+const AnalysisResultSchema = z.object({
+  cause: z.string().describe('Probable cause of the issue, or description of the code segment being analyzed.'),
+  probability: z.number().describe('Probability score for the cause, or confidence in the code analysis.'),
+  severity: z.enum(['Critical', 'Warning', 'Info']).describe('Severity of the issue.'),
+  commentary: z.string().describe('Theme-based commentary on the issue or code.'),
+  recommendation: z.string().describe('Actionable recommendation to mitigate the issue or enhance the code.'),
+});
+
+const AnalyzeOutputSchema = z.object({
   intro: z.string().describe("An introductory remark in the character's voice."),
-  analysisResults: z.array(
-    z.object({
-      cause: z.string().describe('Probable cause of the issue.'),
-      probability: z.number().describe('Probability score for the cause.'),
-      severity: z.enum(['Critical', 'Warning', 'Info']).describe('Severity of the issue.'),
-      commentary: z.string().describe('Theme-based commentary on the issue.'),
-      recommendation: z.string().describe('Actionable recommendation to mitigate the issue.'),
-    })
-  ).describe('Analysis results for the input logs.'),
-  trends: z.string().optional().describe('Trends and frequency of errors (if available).'),
+  analysisResults: z.array(AnalysisResultSchema).describe('Analysis results for the input.'),
+  trends: z.string().optional().describe('Overall trends, code quality summary, or frequency of errors.'),
   outro: z.string().describe("A concluding remark in the character's voice."),
 });
-export type AnalyzeLogsOutput = z.infer<typeof AnalyzeLogsOutputSchema>;
+export type AnalyzeOutput = z.infer<typeof AnalyzeOutputSchema>;
 
-export async function analyzeLogs(input: AnalyzeLogsInput): Promise<AnalyzeLogsOutput> {
-  return analyzeLogsFlow(input);
+export async function analyzeInput(input: AnalyzeInput): Promise<AnalyzeOutput> {
+  return analyzeInputFlow(input);
 }
 
 const prompt = ai.definePrompt({
-  name: 'analyzeLogsPrompt',
-  input: {schema: AnalyzeLogsInputSchema},
-  output: {schema: AnalyzeLogsOutputSchema},
-  prompt: `You are an expert IT and security log analyzer. You will analyze the provided logs and provide probable causes, severity-based ranking, and actionable recommendations.
+  name: 'analyzeInputPrompt',
+  input: {schema: AnalyzeInputSchema},
+  output: {schema: AnalyzeOutputSchema},
+  prompt: `You are an expert AI assistant with a dual specialty in IT/security log analysis and developer code review. You will adapt your commentary to the selected theme.
 
-Logs:
-{{{logs}}}
+Your Persona:
+- Dr. House (house): Deliver witty, sarcastic, and piercingly accurate diagnostic remarks. Your analysis is a series of "aha!" moments.
+- Harvey Specter/Suits (suits): Provide sharp, strategic, and confident guidance. Prioritize critical issues and deliver your verdict with authority.
 
-Theme:
-{{{theme}}}
+Your Task is determined by the 'analysisType':
 
-API Key (if provided):
-{{{apiKey}}}
+IF 'analysisType' is 'logs':
+Analyze the provided logs. Identify probable causes for issues, rank them by severity, and provide actionable recommendations.
+- Input Text: {{{inputText}}}
+- Severity: You MUST determine the severity for each issue (Critical, Warning, Info).
 
-You will adapt your commentary to the selected theme:
-- Dr. House (house): witty, sarcastic, diagnostic remarks.
-- Harvey Specter/Suits (suits): sharp, strategic guidance, prioritizing critical issues.
+IF 'analysisType' is 'code':
+Analyze the provided code snippet. Simulate its execution in your mind to identify potential errors, logical flaws, or areas for enhancement.
+- Input Text: {{{inputText}}}
+- Analysis: For each identified point, describe the potential issue or enhancement.
+- Severity: Assign a severity (Critical for bugs/errors, Warning for potential issues/bad practices, Info for suggestions/enhancements).
 
-Start with an introductory remark in character.
-Then, analyze the logs and provide the following information for each identified issue:
-- cause: Probable cause of the issue.
-- probability: Probability score for the cause (0-1).
-- severity: You must determine the severity of each issue from the logs (Critical, Warning, or Info).
-- commentary: Theme-based commentary on the issue.
-- recommendation: Actionable recommendation to mitigate the issue.
-Finish with a concluding remark in character.
+For BOTH analysis types:
+- Start with an introductory remark in character.
+- For each identified issue/point, provide:
+  - cause: A clear description of the log issue or the code segment being analyzed.
+  - probability: Your confidence score (0-1).
+  - severity: The determined severity.
+  - commentary: Your theme-based commentary.
+  - recommendation: An actionable recommendation for fixing the log issue or improving the code.
+- If you see overarching patterns (in logs or code), describe them in the 'trends' field.
+- Finish with a concluding remark in character.
 
-Return the analysis results in the following JSON format:
-{
-  "intro": "string",
-  "analysisResults": [
-    {
-      "cause": "string",
-      "probability": number,
-      "severity": "Critical | Warning | Info",
-      "commentary": "string",
-      "recommendation": "string"
-    }
-  ],
-  "trends": "string", //Optional trends and frequency of errors if detected
-  "outro": "string"
-}
+Theme: {{{theme}}}
+API Key (if provided): {{{apiKey}}}
+
+Return the complete analysis in the specified JSON format.
 `,
 });
 
-const analyzeLogsFlow = ai.defineFlow(
+const analyzeInputFlow = ai.defineFlow(
   {
-    name: 'analyzeLogsFlow',
-    inputSchema: AnalyzeLogsInputSchema,
-    outputSchema: AnalyzeLogsOutputSchema,
+    name: 'analyzeInputFlow',
+    inputSchema: AnalyzeInputSchema,
+    outputSchema: AnalyzeOutputSchema,
   },
   async input => {
     const {output} = await prompt(input);

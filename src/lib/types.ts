@@ -1,7 +1,7 @@
-import type { AnalyzeLogsOutput as GenkitAnalyzeLogsOutput } from "@/ai/flows/analyze-logs";
+import type { AnalyzeOutput as GenkitAnalyzeOutput } from "@/ai/flows/analyze-logs";
 
-export type AnalysisResultItem = GenkitAnalyzeLogsOutput['analysisResults'][0];
+export type AnalysisResultItem = GenkitAnalyzeOutput['analysisResults'][0];
 
-export type AnalyzeLogsOutput = GenkitAnalyzeLogsOutput;
+export type AnalyzeOutput = GenkitAnalyzeOutput;
 
 export type Theme = "house" | "suits";

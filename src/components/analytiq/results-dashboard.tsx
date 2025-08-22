@@ -9,14 +9,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { AnalyzeLogsOutput, AnalysisResultItem } from '@/lib/types';
+import { AnalyzeOutput, AnalysisResultItem } from '@/lib/types';
 import type { Theme } from '@/lib/types';
 import { SeverityBadge } from '@/components/analytiq/severity-badge';
 import { SeverityChart } from '@/components/analytiq/severity-chart';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface ResultsDashboardProps {
-  output: AnalyzeLogsOutput | null;
+  output: AnalyzeOutput | null;
   isLoading: boolean;
   theme: Theme;
 }
@@ -67,7 +67,7 @@ const AnalysisResult = ({ item, theme }: { item: AnalysisResultItem; theme: Them
         <Card className="overflow-hidden shadow-md flex-1">
             <CardHeader>
                 <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg">{item.cause}</CardTitle>
+                    <CardTitle className="text-lg font-mono">{item.cause}</CardTitle>
                     <SeverityBadge severity={item.severity} />
                 </div>
                 <CardDescription className="flex items-start gap-2 pt-2 italic text-muted-foreground">
@@ -77,7 +77,7 @@ const AnalysisResult = ({ item, theme }: { item: AnalysisResultItem; theme: Them
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="text-sm">
-                    <span className="font-medium text-foreground">Probability: </span>
+                    <span className="font-medium text-foreground">Confidence: </span>
                     <span className="text-muted-foreground">{Math.round(item.probability * 100)}%</span>
                     <Progress value={item.probability * 100} className="mt-1 h-1.5"/>
                 </div>
@@ -97,7 +97,7 @@ export function ResultsDashboard({ output, isLoading, theme }: ResultsDashboardP
   const handleExport = () => {
     if (!output) return;
     const reportData = `
-Analytiq Log Analysis Report
+Analytiq Analysis Report
 ============================
 Theme: ${theme}
 Date: ${new Date().toISOString()}
@@ -105,19 +105,19 @@ Date: ${new Date().toISOString()}
 Intro:
 ${output.intro}
 
-Trends:
-${output.trends || 'No trends identified.'}
+Trends / Summary:
+${output.trends || 'No overall trends identified.'}
 
 =========================
 Analysis Results:
 =========================
 
 ${output.analysisResults.map((item, index) => `
-Issue #${index + 1}
+Item #${index + 1}
 -------------------------
-Cause: ${item.cause}
+Subject: ${item.cause}
 Severity: ${item.severity}
-Probability: ${item.probability * 100}%
+Confidence: ${item.probability * 100}%
 Commentary: ${item.commentary}
 Recommendation: ${item.recommendation}
 `).join('\n')}
@@ -149,7 +149,7 @@ ${output.outro}
           </div>
           <h3 className="mt-4 text-2xl font-bold tracking-tight text-foreground">Ready for Analysis</h3>
           <p className="mt-2 max-w-md text-lg text-muted-foreground">
-              Submit your logs using the form on the left to begin the diagnostic process. Your results will appear here.
+              Choose an analysis type and submit your logs or code to begin the diagnostic process. Your results will appear here.
           </p>
       </div>
     );
@@ -160,7 +160,7 @@ ${output.outro}
        <div className="flex h-full flex-col items-center justify-center rounded-lg border-2 border-dashed bg-card p-12 text-center">
           <AlertTriangle className="mx-auto h-12 w-12 text-amber-500" />
           <h3 className="mt-4 text-2xl font-bold tracking-tight text-foreground">No Issues Found</h3>
-          <p className="mt-2 max-w-md text-lg text-muted-foreground">The analysis did not identify any specific issues in the provided logs. All clear!</p>
+          <p className="mt-2 max-w-md text-lg text-muted-foreground">The analysis did not identify any specific issues in the provided input. All clear!</p>
         </div>
     );
   }
@@ -186,7 +186,7 @@ ${output.outro}
             </TabsTrigger>
             <TabsTrigger value="trends">
               <BarChart2 className="mr-2 h-4 w-4" />
-              Trends & Overview
+              Overview
             </TabsTrigger>
           </TabsList>
           <Button variant="outline" size="sm" onClick={handleExport}>
@@ -207,14 +207,14 @@ ${output.outro}
             <CardContent className="space-y-6">
               <div>
                 <h4 className="font-semibold text-foreground">Severity Distribution</h4>
-                <p className="text-sm text-muted-foreground mb-4">A breakdown of identified issues by severity.</p>
+                <p className="text-sm text-muted-foreground mb-4">A breakdown of identified items by severity.</p>
                 <div className="h-[250px]">
                   <SeverityChart results={output.analysisResults} />
                 </div>
               </div>
               {output.trends && (
                 <div>
-                  <h4 className="font-semibold text-foreground">Identified Trends</h4>
+                  <h4 className="font-semibold text-foreground">Overall Trends & Summary</h4>
                   <p className="mt-1 text-sm text-muted-foreground whitespace-pre-wrap">{output.trends}</p>
                 </div>
               )}
