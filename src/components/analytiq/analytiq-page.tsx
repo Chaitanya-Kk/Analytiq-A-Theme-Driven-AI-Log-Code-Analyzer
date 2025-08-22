@@ -17,6 +17,7 @@ import { analyzeLogs } from '@/ai/flows/analyze-logs';
 import type { AnalyzeLogsOutput, Severity, Theme } from '@/lib/types';
 import { ThemeSwitcher } from '@/components/analytiq/theme-switcher';
 import { ResultsDashboard } from '@/components/analytiq/results-dashboard';
+import { ColorSchemeSwitcher } from '@/components/analytiq/color-scheme-switcher';
 
 const analysisFormSchema = z.object({
   logs: z.string().min(20, { message: 'Please provide at least 20 characters of logs.' }).max(5000, { message: 'Logs must be less than 5000 characters.' }),
@@ -24,7 +25,7 @@ const analysisFormSchema = z.object({
 });
 
 export function AnalytiqPage() {
-  const [theme, setTheme] = useState<Theme>('house');
+  const [commentaryTheme, setCommentaryTheme] = useState<Theme>('house');
   const [severity, setSeverity] = useState<Severity>('All');
   const [analysisOutput, setAnalysisOutput] = useState<AnalyzeLogsOutput | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -43,7 +44,7 @@ export function AnalytiqPage() {
       try {
         const result = await analyzeLogs({
           ...values,
-          theme,
+          theme: commentaryTheme,
           ...(severity !== 'All' && { severity }),
         });
         setAnalysisOutput(result);
@@ -73,7 +74,10 @@ export function AnalytiqPage() {
 
   return (
     <div className="container mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
-      <header className="mb-8 flex flex-col items-center text-center">
+      <div className="absolute top-4 right-4">
+        <ColorSchemeSwitcher />
+      </div>
+      <header className="mb-8 flex flex-col items-center text-center pt-8">
         <div className="mb-4 flex items-center gap-2">
             <div className="p-2 bg-primary/10 rounded-full">
                 <Bot className="h-8 w-8 text-primary" />
@@ -83,16 +87,16 @@ export function AnalytiqPage() {
         <p className="max-w-2xl text-lg text-muted-foreground">
           Your AI-powered log analysis partner. Paste your logs, choose your style, and get actionable insights with a thematic twist.
         </p>
-        <ThemeSwitcher theme={theme} setTheme={setTheme} className="mt-6" />
+        <ThemeSwitcher theme={commentaryTheme} setTheme={setCommentaryTheme} className="mt-6" />
       </header>
 
       <main className="grid grid-cols-1 gap-8 lg:grid-cols-5">
         <div className="lg:col-span-2">
           <Card className="sticky top-8 shadow-lg">
             <CardHeader className="text-center">
-              <div className="mx-auto mb-2">{themeConfig[theme].icon}</div>
-              <CardTitle className="text-2xl">{themeConfig[theme].title}</CardTitle>
-              <CardDescription>{themeConfig[theme].description}</CardDescription>
+              <div className="mx-auto mb-2">{themeConfig[commentaryTheme].icon}</div>
+              <CardTitle className="text-2xl">{themeConfig[commentaryTheme].title}</CardTitle>
+              <CardDescription>{themeConfig[commentaryTheme].description}</CardDescription>
             </CardHeader>
             <CardContent>
               <Form {...form}>
@@ -155,7 +159,7 @@ export function AnalytiqPage() {
         </div>
 
         <div className="lg:col-span-3">
-          <ResultsDashboard output={analysisOutput} isLoading={isPending} theme={theme} />
+          <ResultsDashboard output={analysisOutput} isLoading={isPending} theme={commentaryTheme} />
         </div>
       </main>
     </div>
