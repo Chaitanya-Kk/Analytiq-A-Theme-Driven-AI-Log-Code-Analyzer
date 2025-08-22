@@ -6,7 +6,7 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 
 export default function Analytiq() {
   return (
-    <SidebarProvider defaultOpen={true}>
+    <SidebarProvider>
         <AnalytiqPage />
     </SidebarProvider>
   );

@@ -7,7 +7,7 @@ import { SettingsPage } from '@/components/settings/settings-page';
 
 export default function Settings() {
     return (
-        <SidebarProvider defaultOpen={true}>
+        <SidebarProvider>
             <SettingsPage />
         </SidebarProvider>
     );

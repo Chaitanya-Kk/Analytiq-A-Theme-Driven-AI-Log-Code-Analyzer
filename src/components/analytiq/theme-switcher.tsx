@@ -16,22 +16,22 @@ interface ThemeSwitcherProps {
 
 export function ThemeSwitcher({ theme, setTheme, className }: ThemeSwitcherProps) {
   return (
-    <div className={cn('grid grid-cols-2 gap-2 w-full', className)}>
+    <div className={cn('grid grid-cols-2 gap-2 w-full group-data-[collapsible=icon]:grid-cols-1', className)}>
       <Button
         variant={theme === 'house' ? 'default' : 'outline'}
         onClick={() => setTheme('house')}
-        className="h-11 justify-center"
+        className="h-11 justify-center group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:p-0"
       >
-        <Stethoscope className="h-5 w-5 mr-2" />
-        Dr. House
+        <Stethoscope className="h-5 w-5 mr-2 group-data-[collapsible=icon]:mr-0" />
+        <span className="group-data-[collapsible=icon]:sr-only">Dr. House</span>
       </Button>
       <Button
         variant={theme === 'suits' ? 'default' : 'outline'}
         onClick={() => setTheme('suits')}
-        className="h-11 justify-center"
+        className="h-11 justify-center group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:p-0"
       >
-        <Briefcase className="h-5 w-5 mr-2" />
-        Harvey Specter
+        <Briefcase className="h-5 w-5 mr-2 group-data-[collapsible=icon]:mr-0" />
+        <span className="group-data-[collapsible=icon]:sr-only">Harvey Specter</span>
       </Button>
     </div>
   );

@@ -38,7 +38,7 @@ export function AnalytiqPage() {
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   const isMobile = useIsMobile();
-  const { setOpenMobile } = useSidebar();
+  const { setOpenMobile, state: sidebarState } = useSidebar();
 
 
   const form = useForm<z.infer<typeof analysisFormSchema>>({
@@ -111,70 +111,74 @@ export function AnalytiqPage() {
 
   return (
     <>
-      <Sidebar>
-        <div className="flex items-center gap-2 p-4 border-b border-border/20">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <Bot className="h-8 w-8 text-primary" />
+      <Sidebar collapsible="icon">
+        <div className="flex items-center gap-2 p-4 border-b border-border/20 justify-between">
+            <div className="flex items-center gap-2">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <Bot className="h-8 w-8 text-primary" />
+                </div>
+                <div className="group-data-[collapsible=icon]:hidden">
+                  <h1 className="text-xl font-bold tracking-tight text-foreground">Analytiq</h1>
+                  <p className="text-xs text-muted-foreground">AI Log & Code Analyzer</p>
+                </div>
             </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-foreground">Analytiq</h1>
-              <p className="text-xs text-muted-foreground">AI Log & Code Analyzer</p>
-            </div>
+            <SidebarTrigger className="group-data-[collapsible=icon]:hidden" />
           </div>
 
         <SidebarContent className="p-2">
             <SidebarMenu>
                  <SidebarMenuItem>
                     <Link href="/" className="w-full">
-                        <SidebarMenuButton>
+                        <SidebarMenuButton tooltip="Home">
                             <Home />
-                            Home
+                            <span>Home</span>
                         </SidebarMenuButton>
                     </Link>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                    <SidebarMenuButton isActive={true}>
+                    <SidebarMenuButton isActive={true} tooltip="Analyzer">
                         <Bot />
-                        Analyzer
+                        <span>Analyzer</span>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
                  <SidebarMenuItem>
                     <Link href="/settings" className="w-full">
-                        <SidebarMenuButton>
+                        <SidebarMenuButton tooltip="Settings">
                             <Settings />
-                            Settings
+                            <span>Settings</span>
                         </SidebarMenuButton>
                     </Link>
                 </SidebarMenuItem>
             </SidebarMenu>
             <SidebarSeparator />
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 flex flex-col h-full p-2">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 flex flex-col h-full p-2 group-data-[collapsible=icon]:-m-2 group-data-[collapsible=icon]:p-0">
+              <div className="group-data-[collapsible=icon]:p-2 space-y-4">
               <FormField
                 control={form.control}
                 name="analysisType"
                 render={({ field }) => (
                   <FormItem className="space-y-3">
-                    <FormLabel>Analysis Type</FormLabel>
+                    <FormLabel className="group-data-[collapsible=icon]:sr-only">Analysis Type</FormLabel>
                     <FormControl>
                       <RadioGroup
                         onValueChange={field.onChange}
                         defaultValue={field.value}
-                        className="grid grid-cols-2 gap-2"
+                        className="grid grid-cols-2 gap-2 group-data-[collapsible=icon]:grid-cols-1"
                       >
                         <FormItem className="flex items-center space-x-2 space-y-0">
-                           <Label htmlFor="logs" className="flex items-center gap-2 cursor-pointer rounded-md border p-2 has-[input:checked]:bg-primary has-[input:checked]:text-primary-foreground has-[input:checked]:border-primary flex-1">
+                           <Label htmlFor="logs" className="flex items-center gap-2 cursor-pointer rounded-md border p-2 has-[input:checked]:bg-primary has-[input:checked]:text-primary-foreground has-[input:checked]:border-primary flex-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:p-0">
                             <FileText className="h-4 w-4" />
-                            Logs
+                            <span className="group-data-[collapsible=icon]:sr-only">Logs</span>
                            <FormControl>
                             <RadioGroupItem value="logs" id="logs" className="sr-only"/>
                           </FormControl>
                           </Label>
                         </FormItem>
                         <FormItem className="flex items-center space-x-2 space-y-0">
-                           <Label htmlFor="code" className="flex items-center gap-2 cursor-pointer rounded-md border p-2 has-[input:checked]:bg-primary has-[input:checked]:text-primary-foreground has-[input:checked]:border-primary flex-1">
+                           <Label htmlFor="code" className="flex items-center gap-2 cursor-pointer rounded-md border p-2 has-[input:checked]:bg-primary has-[input:checked]:text-primary-foreground has-[input:checked]:border-primary flex-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:p-0">
                             <Code className="h-4 w-4" />
-                            Code
+                            <span className="group-data-[collapsible=icon]:sr-only">Code</span>
                            <FormControl>
                             <RadioGroupItem value="code" id="code" className="sr-only"/>
                           </FormControl>
@@ -192,11 +196,11 @@ export function AnalytiqPage() {
                 name="inputText"
                 render={({ field }) => (
                   <FormItem className="flex-grow flex flex-col">
-                    <FormLabel>{analysisType === 'logs' ? 'System Logs' : 'Code Snippet'}</FormLabel>
+                    <FormLabel className="group-data-[collapsible=icon]:sr-only">{analysisType === 'logs' ? 'System Logs' : 'Code Snippet'}</FormLabel>
                     <FormControl>
                       <Textarea
                         placeholder={analysisType === 'logs' ? "Paste your system logs here..." : "Paste your code here to check for errors or get enhancement ideas..."}
-                        className="min-h-[200px] resize-y flex-grow font-mono text-xs"
+                        className="min-h-[200px] resize-y flex-grow font-mono text-xs group-data-[collapsible=icon]:hidden"
                         {...field}
                       />
                     </FormControl>
@@ -205,7 +209,7 @@ export function AnalytiqPage() {
                 )}
               />
               <div className="space-y-2">
-                <FormLabel>Analysis Options</FormLabel>
+                <FormLabel className="group-data-[collapsible=icon]:sr-only">Analysis Options</FormLabel>
                 <div className="grid grid-cols-1 gap-2">
                     <FormField
                       control={form.control}
@@ -213,29 +217,32 @@ export function AnalytiqPage() {
                       render={({ field }) => (
                         <FormItem>
                           <FormControl>
-                            <Input placeholder="API Key (Optional)" {...field} />
+                            <Input placeholder="API Key (Optional)" {...field}  className="group-data-[collapsible=icon]:hidden"/>
                           </FormControl>
                         </FormItem>
                       )}
                     />
                 </div>
               </div>
-              
-              <Button type="submit" className="w-full" disabled={isPending}>
-                {isPending ? 'Analyzing...' : `Analyze ${analysisType === 'logs' ? 'Logs' : 'Code'}`}
+              </div>
+              <Button type="submit" className="w-full group-data-[collapsible=icon]:aspect-square group-data-[collapsible=icon]:p-2" disabled={isPending}>
+                <Bot className="h-5 w-5" />
+                <span className="group-data-[collapsible=icon]:sr-only">{isPending ? 'Analyzing...' : `Analyze ${analysisType === 'logs' ? 'Logs' : 'Code'}`}</span>
               </Button>
             </form>
           </Form>
         </SidebarContent>
 
-        <SidebarFooter className="p-2 border-t border-border/20">
-          <ThemeSwitcher theme={commentaryTheme} setTheme={setCommentaryTheme} />
-          <SidebarSeparator />
-          <SidebarMenu>
-             <SidebarMenuItem>
-                <ColorSchemeSwitcher />
-            </SidebarMenuItem>
-          </SidebarMenu>
+        <SidebarFooter className="p-2 border-t border-border/20 group-data-[collapsible=icon]:-m-2 group-data-[collapsible=icon]:p-0">
+          <div className="group-data-[collapsible=icon]:p-2 space-y-2">
+            <ThemeSwitcher theme={commentaryTheme} setTheme={setCommentaryTheme} />
+            <SidebarSeparator />
+            <SidebarMenu>
+               <SidebarMenuItem>
+                  <ColorSchemeSwitcher />
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </div>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>

@@ -30,40 +30,43 @@ export function SettingsPage() {
 
     return (
         <>
-            <Sidebar>
-                <div className="flex items-center gap-2 p-4 border-b border-border/20">
-                    <div className="p-2 bg-primary/10 rounded-lg">
-                        <Bot className="h-8 w-8 text-primary"/>
+            <Sidebar collapsible="icon">
+                 <div className="flex items-center gap-2 p-4 border-b border-border/20 justify-between">
+                    <div className="flex items-center gap-2">
+                        <div className="p-2 bg-primary/10 rounded-lg">
+                            <Bot className="h-8 w-8 text-primary"/>
+                        </div>
+                        <div className="group-data-[collapsible=icon]:hidden">
+                            <h1 className="text-xl font-bold tracking-tight text-foreground">Analytiq</h1>
+                            <p className="text-xs text-muted-foreground">Settings</p>
+                        </div>
                     </div>
-                    <div>
-                        <h1 className="text-xl font-bold tracking-tight text-foreground">Analytiq</h1>
-                        <p className="text-xs text-muted-foreground">Settings</p>
-                    </div>
+                     <SidebarTrigger className="group-data-[collapsible=icon]:hidden" />
                 </div>
 
                 <SidebarContent className="p-2">
                      <SidebarMenu>
                         <SidebarMenuItem>
                             <Link href="/" className="w-full">
-                                <SidebarMenuButton>
+                                <SidebarMenuButton tooltip="Home">
                                     <Home />
-                                    Home
+                                    <span>Home</span>
                                 </SidebarMenuButton>
                             </Link>
                         </SidebarMenuItem>
                         <SidebarMenuItem>
                             <Link href="/analytiq" className="w-full">
-                                <SidebarMenuButton>
+                                <SidebarMenuButton tooltip="Analyzer">
                                     <Bot />
-                                    Analyzer
+                                    <span>Analyzer</span>
                                 </SidebarMenuButton>
                             </Link>
                         </SidebarMenuItem>
                         <SidebarMenuItem>
                              <Link href="/settings" className="w-full">
-                                <SidebarMenuButton isActive={true}>
+                                <SidebarMenuButton isActive={true} tooltip="Settings">
                                     <Settings />
-                                    Settings
+                                    <span>Settings</span>
                                  </SidebarMenuButton>
                             </Link>
                         </SidebarMenuItem>
