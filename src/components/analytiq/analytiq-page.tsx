@@ -10,16 +10,15 @@ import { Briefcase, Bot, PanelLeft, Settings, Stethoscope } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { analyzeLogs } from '@/ai/flows/analyze-logs';
 import type { AnalyzeLogsOutput } from '@/ai/flows/analyze-logs';
-import type { Severity, Theme } from '@/lib/types';
+import type { Theme } from '@/lib/types';
 import { ThemeSwitcher } from '@/components/analytiq/theme-switcher';
 import { ResultsDashboard } from '@/components/analytiq/results-dashboard';
 import { ColorSchemeSwitcher } from '@/components/analytiq/color-scheme-switcher';
-import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarSeparator, SidebarTrigger } from '@/components/ui/sidebar';
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarSeparator, SidebarTrigger } from '@/components/ui/sidebar';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useSidebar } from '@/components/ui/sidebar';
 
@@ -31,7 +30,6 @@ const analysisFormSchema = z.object({
 
 export function AnalytiqPage() {
   const [commentaryTheme, setCommentaryTheme] = useState<Theme>('house');
-  const [severity, setSeverity] = useState<Severity>('All');
   const [analysisOutput, setAnalysisOutput] = useState<AnalyzeLogsOutput | null>(null);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
@@ -55,7 +53,6 @@ export function AnalytiqPage() {
         const result = await analyzeLogs({
           ...values,
           theme: commentaryTheme,
-          ...(severity !== 'All' && { severity }),
         });
         setAnalysisOutput(result);
         
@@ -123,21 +120,6 @@ export function AnalytiqPage() {
               <div className="space-y-2">
                 <FormLabel>Analysis Options</FormLabel>
                 <div className="grid grid-cols-1 gap-2">
-                    <FormItem>
-                      <Select onValueChange={(value) => setSeverity(value as Severity)} defaultValue={severity}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select severity" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="All">All Severities</SelectItem>
-                          <SelectItem value="Critical">Critical</SelectItem>
-                          <SelectItem value="Warning">Warning</SelectItem>
-                          <SelectItem value="Info">Info</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </FormItem>
                     <FormField
                       control={form.control}
                       name="apiKey"

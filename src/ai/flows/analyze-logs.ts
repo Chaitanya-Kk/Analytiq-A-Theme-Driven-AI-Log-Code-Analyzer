@@ -12,7 +12,6 @@ import {z} from 'genkit';
 
 const AnalyzeLogsInputSchema = z.object({
   logs: z.string().describe('System logs, application errors, network events, and security alerts to be analyzed.'),
-  severity: z.enum(['Critical', 'Warning', 'Info']).optional().describe('Optional classification of the logs by severity.'),
   theme: z.enum(['house', 'suits']).describe('The theme to use for the commentary (Dr. House or Harvey Specter).'),
   apiKey: z.string().optional().describe('Optional API key for external services or scoring.'),
 });
@@ -47,9 +46,6 @@ const prompt = ai.definePrompt({
 Logs:
 {{{logs}}}
 
-Severity (if provided):
-{{{severity}}}
-
 Theme:
 {{{theme}}}
 
@@ -64,7 +60,7 @@ Start with an introductory remark in character.
 Then, analyze the logs and provide the following information for each identified issue:
 - cause: Probable cause of the issue.
 - probability: Probability score for the cause (0-1).
-- severity: Severity of the issue (Critical, Warning, or Info).
+- severity: You must determine the severity of each issue from the logs (Critical, Warning, or Info).
 - commentary: Theme-based commentary on the issue.
 - recommendation: Actionable recommendation to mitigate the issue.
 Finish with a concluding remark in character.

@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import type { AnalyzeLogsOutput, AnalysisResultItem } from '@/ai/flows/analyze-logs';
+import { AnalyzeLogsOutput, AnalysisResultItem } from '@/lib/types';
 import type { Theme } from '@/lib/types';
 import { SeverityBadge } from '@/components/analytiq/severity-badge';
 import { SeverityChart } from '@/components/analytiq/severity-chart';
@@ -49,9 +49,10 @@ const CharacterImage = ({ item, theme, className }: { item: AnalysisResultItem, 
   const [isGenerating, setIsGenerating] = useState(true);
 
   useEffect(() => {
+    setImageUrl(null);
+    setIsGenerating(true);
     const generate = async () => {
       try {
-        setIsGenerating(true);
         const imageResult = await generateCharacterImage({
           analysisItem: item,
           theme: theme,
