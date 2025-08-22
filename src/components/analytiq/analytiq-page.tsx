@@ -5,7 +5,9 @@ import React, { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Briefcase, Bot, PanelLeft, Settings, Stethoscope, Code, FileText } from 'lucide-react';
+import { Briefcase, Bot, PanelLeft, Settings, Stethoscope, Code, FileText, LogOut } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -23,6 +25,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarInset, SidebarMenu, Side
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useSidebar } from '@/components/ui/sidebar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { useAuth } from '@/hooks/use-auth';
 
 
 const analysisFormSchema = z.object({
@@ -38,6 +41,7 @@ export function AnalytiqPage() {
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const { setOpenMobile } = useSidebar();
+  const { user, logout } = useAuth();
 
 
   const form = useForm<z.infer<typeof analysisFormSchema>>({
@@ -122,6 +126,23 @@ export function AnalytiqPage() {
           </div>
 
         <SidebarContent className="p-2">
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton isActive={true}>
+                        <Bot />
+                        Analyzer
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                 <SidebarMenuItem>
+                    <Link href="/settings" className="w-full">
+                        <SidebarMenuButton>
+                            <Settings />
+                            Settings
+                        </SidebarMenuButton>
+                    </Link>
+                </SidebarMenuItem>
+            </SidebarMenu>
+            <SidebarSeparator />
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 flex flex-col h-full">
               <FormField
@@ -206,11 +227,22 @@ export function AnalytiqPage() {
           <ThemeSwitcher theme={commentaryTheme} setTheme={setCommentaryTheme} />
           <SidebarSeparator />
           <SidebarMenu>
+            {user && (
+                 <SidebarMenuItem>
+                     <div className="flex items-center gap-2">
+                         {user.photoURL && <Image src={user.photoURL} alt={user.displayName || 'user'} width={32} height={32} className="rounded-full" />}
+                         <div className="flex flex-col">
+                            <span className="text-sm font-semibold">{user.displayName}</span>
+                            <span className="text-xs text-muted-foreground">{user.email}</span>
+                         </div>
+                     </div>
+                 </SidebarMenuItem>
+            )}
             <SidebarMenuItem>
-              <SidebarMenuButton>
-                <Settings />
-                Settings
-              </SidebarMenuButton>
+                <SidebarMenuButton onClick={logout}>
+                    <LogOut />
+                    Logout
+                </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
                 <ColorSchemeSwitcher />

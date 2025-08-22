@@ -1,10 +1,8 @@
-import { AnalytiqPage } from "@/components/analytiq/analytiq-page";
-import { SidebarProvider } from "@/components/ui/sidebar";
+
+import { AuthPage } from "@/components/auth/auth-page";
 
 export default function Home() {
   return (
-    <SidebarProvider defaultOpen={true}>
-      <AnalytiqPage />
-    </SidebarProvider>
+      <AuthPage />
   );
 }
